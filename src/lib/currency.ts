@@ -2,26 +2,26 @@ import { CurrencyCode, ResidencyType } from '@/types/safari';
 
 export const CURRENCIES: Record<CurrencyCode, { label: string; symbol: string; rateFromZAR: number }> = {
     ZAR: { label: 'ZAR (R)', symbol: 'R', rateFromZAR: 1 },
-    USD: { label: 'USD ($)', symbol: '$', rateFromZAR: 0.055 },
-    EUR: { label: 'EUR (€)', symbol: '€', rateFromZAR: 0.051 },
-    GBP: { label: 'GBP (£)', symbol: '£', rateFromZAR: 0.043 },
+    USD: { label: 'USD ($)', symbol: '$', rateFromZAR: 0.056 },
+    EUR: { label: 'EUR (€)', symbol: '€', rateFromZAR: 0.052 },
+    GBP: { label: 'GBP (£)', symbol: '£', rateFromZAR: 0.044 },
 };
 
 export const SANPARKS_GATE_FEES: Record<ResidencyType, { label: string; adultZAR: number; childZAR: number }> = {
     international: {
-        label: 'International Standard',
-        adultZAR: 602,
-        childZAR: 300,
+        label: 'International Standard (2026/27)',
+        adultZAR: 692,
+        childZAR: 345,
     },
     sadc: {
-        label: 'SADC Nationals',
-        adultZAR: 275,
-        childZAR: 137,
+        label: 'SADC Nationals (2026/27)',
+        adultZAR: 296,
+        childZAR: 147,
     },
     'south-african': {
-        label: 'South African Citizens / Residents',
-        adultZAR: 134,
-        childZAR: 67,
+        label: 'South African Citizens / Residents (2026/27)',
+        adultZAR: 140,
+        childZAR: 70,
     },
 };
 
@@ -30,30 +30,42 @@ export interface SafariTotalParams {
     isVehicleRate?: boolean;
     adults: number;
     children?: number;
+    includeBreakfast?: boolean;
+    includeLensRental?: boolean;
     [key: string]: unknown; // Gracefully accept any legacy extra properties
 }
 
 /**
- * Calculates the total safari drive price in ZAR based on per-person or vehicle charter rates.
+ * Calculates the total safari drive price in ZAR based on per-person or vehicle charter rates
+ * plus optional add-ons.
  */
 export function computeSafariTotalZAR({
                                           basePriceZAR,
                                           isVehicleRate,
                                           adults,
                                           children = 0,
+                                          includeBreakfast = false,
+                                          includeLensRental = false,
                                       }: SafariTotalParams): number {
-    if (isVehicleRate) {
-        return Number(basePriceZAR) || 0;
-    }
-    const totalGuests = (Number(adults) || 1) + (Number(children) || 0);
-    return (Number(basePriceZAR) || 0) * totalGuests;
+    const safeAdults = Math.max(0, Number(adults) || 0);
+    const safeChildren = Math.max(0, Number(children) || 0);
+    const totalGuests = safeAdults + safeChildren;
+
+    const baseTotal = isVehicleRate
+        ? Number(basePriceZAR) || 0
+        : (Number(basePriceZAR) || 0) * (totalGuests || 1);
+
+    const breakfastTotal = includeBreakfast ? 180 * (totalGuests || 1) : 0;
+    const lensRentalTotal = includeLensRental ? 650 : 0;
+
+    return baseTotal + breakfastTotal + lensRentalTotal;
 }
 
 // Backward-compatible alias
 export const computeTotalZAR = computeSafariTotalZAR;
 
 /**
- * Calculates official SANParks conservation entrance gate fees in ZAR.
+ * Calculates official 2026/2027 SANParks conservation entrance gate fees in ZAR.
  */
 export function computeGateFeesZAR(
     residency: ResidencyType = 'international',

@@ -28,6 +28,7 @@ export interface SafariPackage {
     id: string;
     title: string;
     category: 'shared' | 'private' | 'custom' | 'day-drive' | 'multiday' | 'photo' | 'transfer';
+    lodgeName?: string;
     timing?: string;
     duration: string;
     location: string;
@@ -68,6 +69,7 @@ export interface BookingFormData {
     children: number;
     residency?: ResidencyType;
     pickupPoint: string;
+    dropoffPoint?: string;
     privateVehicleBuyout?: boolean;
     fullName: string;
     email: string;

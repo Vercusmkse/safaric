@@ -29,6 +29,10 @@ interface BookingModalProps {
     readonly defaultAdults?: number;
 }
 
+interface ExtendedBookingPayload extends BookingFormData {
+    dropoffPoint?: string;
+}
+
 interface ConfirmationScreenProps {
     readonly apiResult: BookingResponse;
     readonly packageTitle: string;
@@ -302,7 +306,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             )}
 
-            {/* Free Inclusions Banner */}
             <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
                 <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs uppercase tracking-wider mb-2">
                     <Sparkles className="w-4 h-4 text-emerald-600" />
@@ -324,7 +327,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             </div>
 
-            {/* Step 1: Select Safari Package & Date */}
             <div>
                 <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
                     1. Select Safari &amp; Date
@@ -362,7 +364,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             </div>
 
-            {/* Step 2: Party Configuration & Pickup / Drop-off */}
             <div>
                 <div className="flex items-center justify-between mb-2">
                     <span className="text-xs font-bold uppercase tracking-wider text-[#1C3322]">
@@ -442,7 +443,9 @@ function BookingFormView(props: BookingFormViewProps) {
                             onChange={(e) => props.setPickupPoint(e.target.value)}
                             className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
                         >
-                            <option value="Hazyview Lodge / Hotel">Hazyview Lodge / Hotel (Complimentary)</option>
+                            <option value="Hippo Hollow Country Estate (Hazyview)">Hippo Hollow Country Estate (Hazyview)</option>
+                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)</option>
+                            <option value="Hazyview Lodge / Hotel">Other Hazyview Lodge / Hotel</option>
                             <option value="Phabeni Gate (Kruger)">Phabeni Gate (Kruger)</option>
                             <option value="Paul Kruger Gate (Skukuza side)">Paul Kruger Gate (Skukuza side)</option>
                             <option value="Numbi Gate">Numbi Gate</option>
@@ -464,7 +467,9 @@ function BookingFormView(props: BookingFormViewProps) {
                             className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
                         >
                             <option value="Same as Pickup Location">Same as Pickup Location</option>
-                            <option value="Hazyview Lodge / Hotel">Hazyview Lodge / Hotel</option>
+                            <option value="Hippo Hollow Country Estate (Hazyview)">Hippo Hollow Country Estate (Hazyview)</option>
+                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)</option>
+                            <option value="Hazyview Lodge / Hotel">Other Hazyview Lodge / Hotel</option>
                             <option value="Paul Kruger Gate Rest Point">Paul Kruger Gate Rest Point</option>
                             <option value="Skukuza Camp Inside Kruger">Skukuza Camp Inside Kruger</option>
                             <option value="KMIA Nelspruit Airport Shuttle">KMIA Airport Shuttle</option>
@@ -474,7 +479,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             </div>
 
-            {/* Step 3: Optional Bush Add-ons */}
             <div>
                 <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
                     3. Optional Bush Add-ons
@@ -510,7 +514,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             </div>
 
-            {/* Step 4: Primary Contact */}
             <div>
                 <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
                     4. Primary Guest Contact Details
@@ -555,7 +558,6 @@ function BookingFormView(props: BookingFormViewProps) {
                 </div>
             </div>
 
-            {/* Step 5: SANParks Gate Permit Identification */}
             <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#C2933D]/40 space-y-2.5">
                 <div className="flex items-center justify-between">
                     <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C3322]">
@@ -581,151 +583,156 @@ function BookingFormView(props: BookingFormViewProps) {
                             onChange={(e) => {
                                 const val = e.target.value as DocumentType;
                                 props.setIdType(val);
-                                if (val === 'sa_id') props.setNationality('South Africa');
+                                if (val === 'sa_id') {
+                                    props.setNationality('South African');
+                                }
                             }}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
                         >
-                            <option value="sa_id" className="text-stone-900 bg-white">South African ID</option>
-                            <option value="passport" className="text-stone-900 bg-white">International Passport</option>
+                            <option value="passport">International Passport</option>
+                            <option value="sa_id">South African ID</option>
                         </select>
                     </div>
 
                     <div>
                         <label htmlFor="input-idnumber" className="block text-[11px] font-semibold text-stone-700 mb-1">
-                            {props.idType === 'sa_id' ? '13-Digit SA ID Number *' : 'Passport Number *'}
+                            {props.idType === 'sa_id' ? '13-Digit SA ID *' : 'Passport Number *'}
                         </label>
                         <input
                             id="input-idnumber"
                             type="text"
                             required
-                            maxLength={props.idType === 'sa_id' ? 13 : 15}
-                            placeholder={props.idType === 'sa_id' ? 'e.g. 9508125089083' : 'e.g. A12345678'}
+                            placeholder={props.idType === 'sa_id' ? 'e.g. 9001015009087' : 'e.g. A12345678'}
                             value={props.idNumber}
                             onChange={(e) => props.setIdNumber(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-mono tracking-wider font-semibold rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
                         />
                     </div>
 
                     <div>
                         <label htmlFor="input-nationality" className="block text-[11px] font-semibold text-stone-700 mb-1">
-                            Country of Citizenship
+                            Nationality *
                         </label>
                         <input
                             id="input-nationality"
                             type="text"
                             required
+                            placeholder="e.g. British, German, South African"
                             value={props.nationality}
                             onChange={(e) => props.setNationality(e.target.value)}
-                            placeholder="e.g. South Africa, Germany, UK"
                             className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
                         />
                     </div>
                 </div>
             </div>
 
-            {/* Special Notes */}
             <div>
-                <label htmlFor="input-notes" className="sr-only">Special notes</label>
-                <input
+                <label htmlFor="input-notes" className="block text-[11px] font-semibold text-stone-700 mb-1">
+                    Dietary / Lodge / Special Requests (Optional)
+                </label>
+                <textarea
                     id="input-notes"
-                    type="text"
-                    placeholder="Special dietary requirements or notes (optional)"
+                    rows={2}
+                    placeholder="Room preferences at Hippo Hollow or Perry's Bridge Hollow, dietary requirements, flight details..."
                     value={props.notes}
                     onChange={(e) => props.setNotes(e.target.value)}
-                    className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                    className="w-full px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
                 />
             </div>
 
-            {/* Summary Bar */}
-            <div className="bg-[#F7F4EC] p-4 rounded-2xl border border-[#C2933D]/40 flex flex-col sm:flex-row items-center justify-between gap-3 text-stone-900 shadow-sm">
-                <div className="text-center sm:text-left">
-                    <span className="text-[10px] uppercase font-bold tracking-wider text-[#1C3322] block">
-                        Total Safari Quote ({totalPartyCount} Explorer{totalPartyCount > 1 ? 's' : ''})
-                    </span>
-                    <div className="text-2xl font-serif font-bold text-[#1C3322]">
-                        {format(computedZAR)}
-                    </div>
-                    <span className="text-[10px] text-stone-600 block">
-                        20% Deposit: <strong>{format(estimatedDeposit)}</strong> • Due on arrival: {format(estimatedBalance)}
-                    </span>
+            <div className="bg-[#F7F4EC] p-4 rounded-2xl border border-[#C2933D]/30 space-y-2">
+                <div className="flex items-center justify-between text-xs text-stone-600">
+                    <span>Estimated Total Safari Cost:</span>
+                    <span className="font-bold text-stone-900 text-sm">{format(computedZAR)}</span>
+                </div>
+                <div className="flex items-center justify-between text-xs text-emerald-800 font-semibold">
+                    <span>20% Deposit to Hold Booking:</span>
+                    <span>{format(estimatedDeposit)}</span>
+                </div>
+                <div className="flex items-center justify-between text-[11px] text-stone-500">
+                    <span>Balance Due on Arrival:</span>
+                    <span>{format(estimatedBalance)}</span>
                 </div>
 
                 <button
                     type="submit"
                     disabled={props.loading}
-                    className="w-full sm:w-auto bg-[#1C3322] hover:bg-[#2B4D34] text-white font-bold py-3.5 px-8 rounded-xl text-xs uppercase tracking-wider transition shadow-md flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full mt-2 bg-[#1C3322] hover:bg-[#2B4D34] text-white font-bold py-3.5 px-6 rounded-xl text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
                 >
                     {props.loading ? (
-                        <Loader2 className="w-4 h-4 animate-spin text-[#C2933D]" />
+                        <>
+                            <Loader2 className="w-4 h-4 animate-spin text-[#C2933D]" />
+                            <span>Creating Reservation Hold...</span>
+                        </>
                     ) : (
-                        <CheckCircle2 className="w-4 h-4 text-[#C2933D]" />
+                        <span>Reserve Safari Hold</span>
                     )}
-                    <span>{props.loading ? 'Processing...' : 'Confirm Safari Request'}</span>
                 </button>
             </div>
         </form>
     );
 }
 
-function BookingModalInner({
-                               onClose,
-                               defaultPackageId,
-                               defaultDate,
-                               defaultAdults = 2,
-                           }: Omit<BookingModalProps, 'isOpen'>) {
+export default function BookingModal({
+                                         isOpen,
+                                         onClose,
+                                         defaultPackageId,
+                                         defaultDate,
+                                         defaultAdults = 2,
+                                     }: BookingModalProps) {
     const { format } = useCurrency();
-
     const [packageId, setPackageId] = useState(defaultPackageId || SAFARI_PACKAGES[0].id);
     const [date, setDate] = useState(defaultDate || '');
     const [adults, setAdults] = useState(defaultAdults);
-    const [children, setChildren] = useState(0);
-
-    const [pickupPoint, setPickupPoint] = useState('Hazyview Lodge / Hotel');
-    const [dropoffPoint, setDropoffPoint] = useState('Hazyview Lodge / Hotel');
-
+    const [childrenCount, setChildrenCount] = useState(0);
+    const [pickupPoint, setPickupPoint] = useState('Hippo Hollow Country Estate (Hazyview)');
+    const [dropoffPoint, setDropoffPoint] = useState('Same as Pickup Location');
     const [includeBreakfast, setIncludeBreakfast] = useState(false);
     const [includeLensRental, setIncludeLensRental] = useState(false);
-
     const [fullName, setFullName] = useState('');
     const [email, setEmail] = useState('');
     const [phone, setPhone] = useState('');
     const [notes, setNotes] = useState('');
-
-    const [idType, setIdType] = useState<DocumentType>('sa_id');
+    const [idType, setIdType] = useState<DocumentType>('passport');
     const [idNumber, setIdNumber] = useState('');
-    const [nationality, setNationality] = useState('South Africa');
-
+    const [nationality, setNationality] = useState('');
     const [loading, setLoading] = useState(false);
-    const [apiResult, setApiResult] = useState<BookingResponse | null>(null);
     const [errorMessage, setErrorMessage] = useState('');
+    const [apiResult, setApiResult] = useState<BookingResponse | null>(null);
+
+    if (!isOpen) return null;
 
     const currentPkg = SAFARI_PACKAGES.find((p) => p.id === packageId) || SAFARI_PACKAGES[0];
+    const totalZAR = computeTotalZAR({
+        basePriceZAR: currentPkg.basePriceZAR,
+        isVehicleRate: currentPkg.isVehicleRate,
+        adults,
+        children: childrenCount,
+        includeBreakfast,
+        includeLensRental,
+    });
 
     const handleSubmit = async (e: React.SyntheticEvent) => {
         e.preventDefault();
         setLoading(true);
         setErrorMessage('');
 
-        const combinedNotes = [
-            `Drop-off: ${dropoffPoint}`,
-            notes ? `Special Notes: ${notes}` : '',
-        ].filter(Boolean).join(' | ');
-
-        const payload: BookingFormData = {
+        const payload: ExtendedBookingPayload = {
             packageId,
             date,
             adults,
-            children,
+            children: childrenCount,
             pickupPoint,
+            dropoffPoint,
             includeBreakfast,
             includeLensRental,
             fullName,
             email,
             phone,
+            notes,
             idType,
-            idNumber: idNumber.trim().toUpperCase(),
-            nationality: nationality.trim(),
-            notes: combinedNotes,
+            idNumber,
+            nationality,
         };
 
         try {
@@ -735,43 +742,47 @@ function BookingModalInner({
                 body: JSON.stringify(payload),
             });
 
-            const data: BookingResponse = await res.json();
+            const data = await res.json();
             if (!res.ok) {
-                setErrorMessage(data.message || 'Booking submission failed');
+                setErrorMessage(data.error || 'Could not create reservation hold.');
+                setLoading(false);
                 return;
             }
 
             setApiResult(data);
         } catch {
-            setErrorMessage('An unexpected network error occurred.');
+            setErrorMessage('Network error while submitting reservation.');
         } finally {
             setLoading(false);
         }
     };
 
+    const handleResetAndClose = () => {
+        setApiResult(null);
+        setErrorMessage('');
+        onClose();
+    };
+
     return (
-        <div
-            style={{ colorScheme: 'light' }}
-            className="fixed inset-0 z-50 overflow-y-auto bg-black/80 backdrop-blur-sm p-2 sm:p-6 flex items-start justify-center text-stone-900"
-        >
-            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl overflow-hidden border border-[#C2933D]/40 text-stone-900 my-4 sm:my-8">
-                {/* Header */}
-                <div className="bg-[#1C3322] text-white p-5 sm:p-6 relative border-b border-[#C2933D]/30">
+        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
+            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto my-auto">
+                <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-[#1C3322] text-white rounded-t-3xl border-b border-emerald-900">
+                    <div>
+                        <p className="text-[10px] uppercase tracking-widest text-[#C2933D] font-bold">
+                            SAFARIC • Hazyview &amp; Kruger
+                        </p>
+                        <h3 className="font-serif text-lg sm:text-xl font-bold">
+                            {apiResult ? 'Reservation Summary' : 'Book Your Safari Experience'}
+                        </h3>
+                    </div>
                     <button
                         type="button"
-                        aria-label="Close reservation dialog"
-                        onClick={onClose}
-                        className="absolute top-4 right-4 text-stone-300 hover:text-white bg-[#122216]/50 p-2 rounded-full transition cursor-pointer"
+                        onClick={handleResetAndClose}
+                        aria-label="Close booking modal"
+                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
                     >
-                        <X className="w-5 h-5" />
+                        <X className="w-4 h-4" />
                     </button>
-                    <span className="text-[#C2933D] text-[11px] uppercase tracking-widest font-bold block mb-1">
-                        Safaric Kruger Reservation Engine
-                    </span>
-                    <h3 className="font-serif text-2xl sm:text-3xl font-bold text-white">Book Your Safari Experience</h3>
-                    <p className="text-xs text-stone-300 font-light mt-0.5">
-                        Direct reservations, instant party calculations, and dedicated Kruger guide assignment.
-                    </p>
                 </div>
 
                 {apiResult ? (
@@ -780,15 +791,15 @@ function BookingModalInner({
                         packageTitle={currentPkg.title}
                         date={date}
                         adults={adults}
-                        childrenCount={children}
+                        childrenCount={childrenCount}
                         pickupPoint={pickupPoint}
                         dropoffPoint={dropoffPoint}
                         idNumber={idNumber}
                         idType={idType}
                         fullName={fullName}
-                        totalSafariFormatted={format(apiResult.safariTotalZAR ?? 0)}
+                        totalSafariFormatted={format(totalZAR)}
                         notes={notes}
-                        onClose={onClose}
+                        onClose={handleResetAndClose}
                     />
                 ) : (
                     <BookingFormView
@@ -798,8 +809,8 @@ function BookingModalInner({
                         setDate={setDate}
                         adults={adults}
                         setAdults={setAdults}
-                        childrenCount={children}
-                        setChildrenCount={setChildren}
+                        childrenCount={childrenCount}
+                        setChildrenCount={setChildrenCount}
                         pickupPoint={pickupPoint}
                         setPickupPoint={setPickupPoint}
                         dropoffPoint={dropoffPoint}
@@ -829,19 +840,5 @@ function BookingModalInner({
                 )}
             </div>
         </div>
-    );
-}
-
-export default function BookingModal(props: BookingModalProps) {
-    if (!props.isOpen) return null;
-
-    return (
-        <BookingModalInner
-            key={`${props.defaultPackageId || 'default'}-${props.defaultDate || 'none'}-${props.defaultAdults || 2}`}
-            onClose={props.onClose}
-            defaultPackageId={props.defaultPackageId}
-            defaultDate={props.defaultDate}
-            defaultAdults={props.defaultAdults}
-        />
     );
 }

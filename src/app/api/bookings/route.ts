@@ -115,6 +115,8 @@ export async function POST(request: Request) {
             isVehicleRate: pkg.isVehicleRate,
             adults,
             children,
+            includeBreakfast: Boolean(payload.includeBreakfast),
+            includeLensRental: Boolean(payload.includeLensRental),
         });
 
         const estimatedGateFeesZAR = computeGateFeesZAR(residency, adults, children);
@@ -133,6 +135,7 @@ export async function POST(request: Request) {
                 children,
                 residency,
                 pickup_point: payload.pickupPoint,
+                dropoff_point: payload.dropoffPoint || payload.pickupPoint,
                 full_name: payload.fullName,
                 email: payload.email,
                 phone: payload.phone,
