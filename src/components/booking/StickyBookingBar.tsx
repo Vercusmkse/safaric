@@ -4,21 +4,23 @@ import React, { useState, useEffect } from 'react';
 import { useCurrency } from '@/context/CurrencyContext';
 import { SAFARI_PACKAGES } from '@/data/packages';
 import { computeDepositBreakdown } from '@/lib/currency';
-import { Users, Clock, ArrowRight, MessageCircle } from 'lucide-react';
+import { Users, ArrowRight, MessageCircle, X } from 'lucide-react';
 
 interface StickyBookingBarProps {
-    onOpenBookingModal: (packageId: string, adults: number) => void;
+    readonly onOpenBookingModal: (packageId: string, adults: number) => void;
 }
 
 export default function StickyBookingBar({ onOpenBookingModal }: StickyBookingBarProps) {
     const { currency } = useCurrency();
     const [selectedPackageId, setSelectedPackageId] = useState<string>(
-        SAFARI_PACKAGES[0]?.id || 'pkg-morning-shared'
+        SAFARI_PACKAGES[0]?.id || 'pkg-4day-classic-hh'
     );
     const [guests, setGuests] = useState<number>(2);
     const [isVisible, setIsVisible] = useState<boolean>(false);
+    const [dismissed, setDismissed] = useState<boolean>(false);
 
-    const activePackage = SAFARI_PACKAGES.find((p) => p.id === selectedPackageId) || SAFARI_PACKAGES[0];
+    const activePackage =
+        SAFARI_PACKAGES.find((p) => p.id === selectedPackageId) || SAFARI_PACKAGES[0];
 
     const totalZar = activePackage.isVehicleRate
         ? activePackage.basePriceZAR
@@ -30,55 +32,53 @@ export default function StickyBookingBar({ onOpenBookingModal }: StickyBookingBa
 
     useEffect(() => {
         const handleScroll = () => {
-            setIsVisible(window.scrollY > 350);
+            setIsVisible(window.scrollY > 680);
         };
-        window.addEventListener('scroll', handleScroll);
+        handleScroll();
+        window.addEventListener('scroll', handleScroll, { passive: true });
         return () => window.removeEventListener('scroll', handleScroll);
     }, []);
 
-    if (!isVisible) return null;
+    if (!isVisible || dismissed) return null;
 
     return (
         <aside
-            aria-label="Quick Booking Bar"
-            className="fixed bottom-0 left-0 right-0 z-40 bg-[#122216]/95 border-t border-[#C2933D]/30 backdrop-blur-lg px-4 py-3 shadow-2xl transition-transform duration-300 md:top-20 md:bottom-auto md:border-b md:border-t-0"
+            aria-label="Quick Reservation Dock"
+            className="fixed bottom-0 left-0 right-0 z-30 bg-[#122216]/95 border-t border-[#C2933D]/35 backdrop-blur-md shadow-[0_-10px_40px_rgba(0,0,0,0.45)]"
         >
-            <div className="max-w-7xl mx-auto flex flex-col md:flex-row items-center justify-between gap-3">
-                {/* Safari Package Selector & Timing Badge */}
-                <div className="flex items-center gap-2.5 w-full md:w-auto">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-3 flex flex-col md:flex-row items-center justify-between gap-3">
+                {/* Package Selector */}
+                <div className="flex items-center gap-3 w-full md:w-auto min-w-0">
+                    <span className="hidden xl:inline-block font-mono text-[10px] uppercase tracking-[0.22em] text-[#DEAE59] whitespace-nowrap">
+                        Quick Reserve
+                    </span>
                     <select
                         aria-label="Select safari experience"
                         value={selectedPackageId}
                         onChange={(e) => setSelectedPackageId(e.target.value)}
-                        className="bg-[#1C3322] border border-[#C2933D]/40 text-white text-xs md:text-sm rounded-xl px-3 py-2 font-medium focus:ring-1 focus:ring-[#C2933D] focus:outline-none"
+                        className="w-full md:w-auto md:max-w-sm bg-[#1C3322] border border-white/15 focus:border-[#C2933D] text-white text-xs px-3 py-2 font-medium focus:outline-none cursor-pointer truncate"
                     >
                         {SAFARI_PACKAGES.map((pkg) => (
                             <option key={pkg.id} value={pkg.id} className="bg-[#122216] text-white">
-                                {pkg.title} ({pkg.timing || pkg.duration}) {pkg.onRequest ? '— On Request' : `— R${pkg.basePriceZAR}${pkg.isVehicleRate ? '/drive' : ' pp'}`}
+                                {pkg.title} ({pkg.timing || pkg.duration})
                             </option>
                         ))}
                     </select>
-
-                    {activePackage.timing && (
-                        <div className="hidden lg:flex items-center gap-1.5 text-xs text-[#DEAE59] bg-[#1C3322] border border-[#C2933D]/30 px-3 py-2 rounded-xl">
-                            <Clock className="w-3.5 h-3.5 text-[#C2933D]" />
-                            <span>{activePackage.timing}</span>
-                        </div>
-                    )}
                 </div>
 
-                {/* Guests and Live Pricing Breakdown */}
-                <div className="flex items-center justify-between w-full md:w-auto gap-4">
-                    {/* Guest Count (Hidden on flat vehicle rates or on-request tours) */}
+                {/* Party Size + Deposit Readout + CTA */}
+                <div className="flex items-center justify-between md:justify-end w-full md:w-auto gap-4">
                     {!activePackage.isVehicleRate && !activePackage.onRequest ? (
-                        <div className="flex items-center gap-1.5 bg-[#1C3322] border border-[#C2933D]/30 rounded-xl px-3 py-2 text-xs text-stone-200">
-                            <Users className="w-3.5 h-3.5 text-[#C2933D]" />
-                            <label htmlFor="sticky-guests-select" className="sr-only">Party Size</label>
+                        <div className="flex items-center gap-1.5 bg-[#1C3322] border border-white/15 px-3 py-2 text-xs text-stone-200">
+                            <Users className="w-3.5 h-3.5 text-[#DEAE59]" />
+                            <label htmlFor="sticky-guests-select" className="sr-only">
+                                Party Size
+                            </label>
                             <select
                                 id="sticky-guests-select"
                                 value={guests}
                                 onChange={(e) => setGuests(Number(e.target.value))}
-                                className="bg-transparent text-white text-xs font-semibold focus:outline-none cursor-pointer"
+                                className="bg-transparent text-white text-xs font-mono focus:outline-none cursor-pointer"
                             >
                                 {[1, 2, 3, 4, 5, 6, 7, 8, 9].map((num) => (
                                     <option key={num} value={num} className="bg-[#122216] text-white">
@@ -88,44 +88,49 @@ export default function StickyBookingBar({ onOpenBookingModal }: StickyBookingBa
                             </select>
                         </div>
                     ) : (
-                        <div className="hidden sm:flex items-center gap-1 text-[11px] text-[#DEAE59] bg-[#1C3322] px-2.5 py-1.5 rounded-lg border border-[#C2933D]/20">
-                            <span>{activePackage.isVehicleRate ? 'Sole Vehicle Rate' : 'Custom Route'}</span>
-                        </div>
+                        <span className="hidden sm:inline-block font-mono text-[10px] uppercase tracking-[0.18em] text-[#EAD5A8] border border-[#C2933D]/30 px-2.5 py-1.5">
+                            {activePackage.isVehicleRate ? 'Private 4x4' : 'Custom Route'}
+                        </span>
                     )}
 
-                    {/* Price Readout */}
                     <div className="text-right">
                         {activePackage.onRequest ? (
-                            <div>
-                                <span className="text-[10px] text-stone-400 block uppercase">Itinerary</span>
-                                <span className="text-sm font-bold text-[#DEAE59]">Price on Request</span>
-                            </div>
+                            <span className="font-serif text-base text-[#EAD5A8]">Price on Request</span>
                         ) : (
-                            <div>
-                                <div className="text-[11px] text-stone-300">
-                                    Total: <span className="text-white font-semibold">{breakdown?.totalFormatted}</span>
+                            <>
+                                <div className="font-mono text-[10px] text-stone-400">
+                                    Total {breakdown?.totalFormatted}
                                 </div>
-                                <div className="text-sm md:text-base font-bold text-[#DEAE59]">
+                                <div className="text-sm font-semibold text-[#EAD5A8]">
                                     {breakdown?.depositFormatted}{' '}
-                                    <span className="text-[10px] md:text-xs text-stone-300 font-normal">
-                                        (20% Deposit)
+                                    <span className="font-mono text-[10px] text-stone-300 font-normal">
+                                        (20% Hold)
                                     </span>
                                 </div>
-                            </div>
+                            </>
                         )}
                     </div>
 
-                    {/* Action Button */}
                     <button
+                        type="button"
                         onClick={() => onOpenBookingModal(selectedPackageId, guests)}
-                        className="flex items-center gap-1.5 bg-gradient-to-r from-[#C2933D] to-[#DEAE59] hover:brightness-110 text-[#122216] px-5 py-2.5 rounded-xl font-bold text-xs uppercase tracking-wider transition shadow-lg cursor-pointer whitespace-nowrap"
+                        className="group inline-flex items-center gap-2 bg-[#C2933D] hover:bg-[#DEAE59] text-[#122216] px-5 py-2.5 font-bold text-[11px] uppercase tracking-[0.16em] transition-colors cursor-pointer whitespace-nowrap"
                     >
                         <span>{activePackage.onRequest ? 'Inquire' : 'Reserve'}</span>
                         {activePackage.onRequest ? (
-                            <MessageCircle className="w-4 h-4" />
+                            <MessageCircle className="w-3.5 h-3.5" />
                         ) : (
-                            <ArrowRight className="w-4 h-4" />
+                            <ArrowRight className="w-3.5 h-3.5 transition-transform duration-300 group-hover:translate-x-0.5" />
                         )}
+                    </button>
+
+                    <button
+                        type="button"
+                        onClick={() => setDismissed(true)}
+                        aria-label="Dismiss quick reservation bar"
+                        className="hidden sm:inline-flex p-1.5 text-stone-400 hover:text-white transition cursor-pointer"
+                    >
+                        <X className="w-4 h-4" />
                     </button>
                 </div>
             </div>

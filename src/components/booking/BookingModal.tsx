@@ -1,6 +1,6 @@
 'use client';
 
-import React, { useState } from 'react';
+import React, { useState, useEffect } from 'react';
 import { BookingFormData, BookingResponse, DocumentType } from '@/types/safari';
 import { SAFARI_PACKAGES } from '@/data/packages';
 import { useCurrency } from '@/context/CurrencyContext';
@@ -14,11 +14,11 @@ import {
     CreditCard,
     ShieldCheck,
     FileText,
-    Sparkles,
     MapPin,
     Users,
     Minus,
-    Plus
+    Plus,
+    Check,
 } from 'lucide-react';
 
 interface BookingModalProps {
@@ -51,13 +51,18 @@ interface ConfirmationScreenProps {
 
 function AcceptedPaymentBadges() {
     return (
-        <div className="flex items-center justify-center gap-1.5 pt-0.5">
-            <span className="text-[9px] uppercase tracking-wider text-stone-500 font-semibold mr-1">Accepted:</span>
-            <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-semibold border border-stone-300">Visa</span>
-            <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-semibold border border-stone-300">Mastercard</span>
-            <span className="px-1.5 py-0.5 rounded bg-[#006FCF] text-white text-[10px] font-bold tracking-tight">AMEX</span>
-            <span className="px-1.5 py-0.5 rounded bg-black text-white text-[10px] font-medium">Apple Pay</span>
-            <span className="px-1.5 py-0.5 rounded bg-stone-100 text-stone-800 text-[10px] font-semibold border border-stone-300">EFT</span>
+        <div className="flex flex-wrap items-center justify-center gap-1.5 pt-1">
+            <span className="font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mr-1">
+                Accepted:
+            </span>
+            {['Visa', 'Mastercard', 'AMEX', 'Apple Pay', 'Instant EFT'].map((label) => (
+                <span
+                    key={label}
+                    className="px-2 py-0.5 bg-[#F7F4EC] text-[#241D17] font-mono text-[10px] border border-[#241D17]/15"
+                >
+                    {label}
+                </span>
+            ))}
         </div>
     );
 }
@@ -127,114 +132,118 @@ function BookingConfirmationScreen({
     };
 
     return (
-        <div className="p-6 sm:p-8 text-center space-y-5 text-stone-900">
-            <div className="w-16 h-16 rounded-full bg-emerald-100 text-emerald-700 flex items-center justify-center mx-auto shadow-inner">
-                <CheckCircle2 className="w-8 h-8" />
+        <div className="p-6 sm:p-8 space-y-6 text-[#241D17]">
+            <div className="text-center space-y-2 pb-5 border-b border-[#241D17]/10">
+                <div className="w-12 h-12 border border-[#1C3322]/20 bg-[#F7F4EC] text-[#1C3322] flex items-center justify-center mx-auto">
+                    <CheckCircle2 className="w-6 h-6 text-[#1C3322]" />
+                </div>
+                <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#9A7125]">
+                    Hold Reference #{apiResult.referenceNumber}
+                </span>
+                <h4 className="font-serif text-3xl font-medium text-[#122216]">
+                    Reservation Hold Confirmed
+                </h4>
+                <p className="text-xs text-[#5C5349] max-w-md mx-auto leading-relaxed">
+                    Secure your open 4x4 vehicle and accredited nature guide with a 20% commitment deposit.
+                </p>
             </div>
-            <h4 className="font-serif text-2xl font-bold text-[#1C3322]">Reservation Hold Confirmed!</h4>
-            <p className="text-xs text-stone-600 max-w-md mx-auto">
-                Your reservation reference is{' '}
-                <strong className="text-[#1C3322] font-mono text-sm">{apiResult.referenceNumber}</strong>. Secure your safari vehicle and private guide with a 20% deposit.
-            </p>
 
             {paymentError && (
-                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2 max-w-md mx-auto">
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
                     <span>{paymentError}</span>
                 </div>
             )}
 
-            <div className="bg-emerald-50/80 border border-emerald-200/80 rounded-xl p-3 text-left max-w-md mx-auto space-y-1">
-                <div className="flex items-center gap-1.5 text-emerald-800 font-bold text-xs uppercase tracking-wider">
-                    <Sparkles className="w-3.5 h-3.5 text-emerald-600" />
-                    <span>Complimentary Safari Inclusions</span>
+            {/* Manifest Summary Ledger */}
+            <div className="bg-[#F7F4EC] border border-[#241D17]/15 p-5 text-xs font-mono space-y-2">
+                <div className="flex justify-between gap-4 pb-2 border-b border-[#241D17]/10">
+                    <span className="text-[#5C5349]">EXPERIENCE</span>
+                    <span className="font-bold text-[#122216] text-right">{packageTitle}</span>
                 </div>
-                <p className="text-[11px] text-emerald-900 leading-snug">
-                    ✓ High-power game binoculars • Chilled bottled spring water • Warm ponchos & fleece blankets • SANParks gate permit clearance.
-                </p>
-            </div>
-
-            <div className="bg-[#F7F4EC] p-4 rounded-xl text-xs text-left max-w-md mx-auto border border-[#C2933D]/30 space-y-1.5 font-mono text-stone-900 shadow-sm">
-                <div className="flex justify-between border-b border-[#C2933D]/20 pb-1">
-                    <span className="text-stone-600">Experience:</span>
-                    <span className="font-bold text-[#1C3322] text-right">{packageTitle}</span>
+                <div className="flex justify-between gap-4">
+                    <span className="text-[#5C5349]">DEPARTURE</span>
+                    <span className="text-[#241D17]">{date}</span>
                 </div>
-                <div className="flex justify-between">
-                    <span className="text-stone-600">Date:</span>
-                    <span className="text-stone-900">{date}</span>
-                </div>
-                <div className="flex justify-between">
-                    <span className="text-stone-600">Party Registered:</span>
-                    <span className="font-bold text-[#1C3322]">
-                        {adults} Adult{adults > 1 ? 's' : ''} {childrenCount > 0 && `+ ${childrenCount} Child${childrenCount > 1 ? 'ren' : ''}`}
+                <div className="flex justify-between gap-4">
+                    <span className="text-[#5C5349]">PARTY</span>
+                    <span className="text-[#241D17]">
+                        {adults} Adult{adults > 1 ? 's' : ''}
+                        {childrenCount > 0 && ` + ${childrenCount} Child${childrenCount > 1 ? 'ren' : ''}`}
                     </span>
                 </div>
-                <div className="flex justify-between">
-                    <span className="text-stone-600">Pickup Area:</span>
-                    <span className="text-stone-900">{pickupPoint}</span>
+                <div className="flex justify-between gap-4">
+                    <span className="text-[#5C5349]">PICKUP</span>
+                    <span className="text-[#241D17] text-right">{pickupPoint}</span>
                 </div>
-                <div className="flex justify-between">
-                    <span className="text-stone-600">Drop-off Area:</span>
-                    <span className="text-stone-900">{dropoffPoint}</span>
+                <div className="flex justify-between gap-4">
+                    <span className="text-[#5C5349]">DROP-OFF</span>
+                    <span className="text-[#241D17] text-right">{dropoffPoint}</span>
                 </div>
-                <div className="flex justify-between">
-                    <span className="text-stone-600">Gate Permit ID:</span>
-                    <span className="text-stone-900">{idNumber} ({idType === 'sa_id' ? 'SA ID' : 'Passport'})</span>
+                <div className="flex justify-between gap-4">
+                    <span className="text-[#5C5349]">GATE PERMIT ID</span>
+                    <span className="text-[#241D17]">
+                        {idNumber} ({idType === 'sa_id' ? 'SA ID' : 'Passport'})
+                    </span>
                 </div>
-                <div className="flex justify-between pt-1 border-t border-[#C2933D]/20">
-                    <span className="text-stone-600">Total Safari Cost:</span>
-                    <span className="font-bold text-stone-900">{totalSafariFormatted}</span>
-                </div>
-                <div className="flex justify-between text-emerald-800 font-bold bg-emerald-50/80 p-1.5 rounded">
-                    <span>Deposit Required (20%):</span>
-                    <span>{format(apiResult.depositZAR)}</span>
-                </div>
-                <div className="flex justify-between text-[11px] text-stone-500 px-1">
-                    <span>Balance (Due on Arrival):</span>
-                    <span className="text-stone-900">{format(apiResult.balanceZAR)}</span>
+
+                <div className="pt-2 mt-2 border-t border-[#241D17]/15 space-y-1.5">
+                    <div className="flex justify-between">
+                        <span className="text-[#5C5349]">TOTAL SAFARI COST</span>
+                        <span className="font-bold text-[#122216]">{totalSafariFormatted}</span>
+                    </div>
+                    <div className="flex justify-between text-[#122216] font-bold bg-[#EAE3D2]/70 px-2.5 py-2">
+                        <span>DEPOSIT REQUIRED (20%)</span>
+                        <span>{format(apiResult.depositZAR)}</span>
+                    </div>
+                    <div className="flex justify-between text-[11px] text-[#5C5349] px-1">
+                        <span>BALANCE DUE ON ARRIVAL</span>
+                        <span className="text-[#241D17]">{format(apiResult.balanceZAR)}</span>
+                    </div>
                 </div>
             </div>
 
-            <div className="max-w-md mx-auto space-y-3 pt-2">
+            {/* Payment & WhatsApp Actions */}
+            <div className="space-y-3">
                 <button
                     type="button"
                     onClick={handleInitiatePayment}
                     disabled={isPaying}
-                    className="w-full bg-[#1C3322] hover:bg-[#2B4D34] text-white font-bold py-3.5 px-6 rounded-xl text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full bg-[#122216] hover:bg-[#1C3322] text-white font-semibold py-4 px-6 text-xs uppercase tracking-[0.18em] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                     {isPaying ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin text-[#C2933D]" />
+                            <Loader2 className="w-4 h-4 animate-spin text-[#DEAE59]" />
                             <span>Redirecting to Paystack...</span>
                         </>
                     ) : (
                         <>
-                            <CreditCard className="w-4 h-4 text-[#C2933D]" />
+                            <CreditCard className="w-4 h-4 text-[#DEAE59]" />
                             <span>Pay 20% Deposit ({format(apiResult.depositZAR)})</span>
                         </>
                     )}
                 </button>
 
-                <div className="flex items-center justify-center gap-1.5 text-[10px] text-stone-500">
-                    <ShieldCheck className="w-3.5 h-3.5 text-emerald-600 flex-shrink-0" />
-                    <span>Secured by Paystack • Visa, Mastercard, American Express, Apple Pay</span>
+                <div className="flex items-center justify-center gap-1.5 text-[11px] text-[#5C5349]">
+                    <ShieldCheck className="w-3.5 h-3.5 text-[#1C3322] flex-shrink-0" />
+                    <span>Encrypted checkout via Paystack · Instant booking confirmation</span>
                 </div>
 
                 <AcceptedPaymentBadges />
 
-                <div className="flex flex-col sm:flex-row gap-2 pt-2">
+                <div className="grid grid-cols-1 sm:grid-cols-3 gap-2 pt-2">
                     <button
                         type="button"
                         onClick={dispatchWhatsApp}
-                        className="w-full bg-emerald-700 hover:bg-emerald-600 text-white font-semibold py-2.5 px-4 rounded-xl text-xs flex items-center justify-center gap-2 shadow cursor-pointer"
+                        className="sm:col-span-2 border border-[#1C3322] text-[#1C3322] hover:bg-[#1C3322] hover:text-white font-semibold py-3 px-4 text-xs uppercase tracking-[0.14em] flex items-center justify-center gap-2 transition cursor-pointer"
                     >
                         <MessageCircle className="w-4 h-4" />
-                        <span>Confirm via WhatsApp</span>
+                        <span>Send Hold to WhatsApp Desk</span>
                     </button>
                     <button
                         type="button"
                         onClick={onClose}
-                        className="w-full sm:w-1/3 bg-stone-200 hover:bg-stone-300 text-stone-800 font-semibold py-2.5 px-4 rounded-xl text-xs cursor-pointer"
+                        className="bg-[#F7F4EC] hover:bg-[#EAE3D2] text-[#241D17] font-semibold py-3 px-4 text-xs uppercase tracking-[0.14em] transition cursor-pointer"
                     >
                         Close
                     </button>
@@ -280,6 +289,9 @@ interface BookingFormViewProps {
     readonly onSubmit: (e: React.SyntheticEvent) => void;
 }
 
+const INPUT_CLASS =
+    'w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-[#241D17] bg-white placeholder:text-stone-400 font-medium border border-[#241D17]/20 focus:border-[#122216] focus:outline-none transition-colors';
+
 function BookingFormView(props: BookingFormViewProps) {
     const { format } = useCurrency();
     const currentPkg = SAFARI_PACKAGES.find((p) => p.id === props.packageId) || SAFARI_PACKAGES[0];
@@ -294,138 +306,144 @@ function BookingFormView(props: BookingFormViewProps) {
     });
 
     const totalPartyCount = props.adults + props.childrenCount;
-    const estimatedDeposit = Math.round(computedZAR * 0.20);
+    const estimatedDeposit = Math.round(computedZAR * 0.2);
     const estimatedBalance = computedZAR - estimatedDeposit;
 
     return (
-        <form onSubmit={props.onSubmit} className="p-4 sm:p-6 space-y-5 text-stone-900">
+        <form onSubmit={props.onSubmit} className="p-5 sm:p-7 space-y-6 text-[#241D17]">
             {props.errorMessage && (
-                <div className="p-3 rounded-lg bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
+                <div className="p-3 bg-rose-50 border border-rose-200 text-rose-800 text-xs flex items-center gap-2">
                     <AlertCircle className="w-4 h-4 text-rose-600 flex-shrink-0" />
                     <span>{props.errorMessage}</span>
                 </div>
             )}
 
-            <div className="bg-emerald-50/90 border border-emerald-200 rounded-2xl p-3.5 sm:p-4 shadow-sm">
-                <div className="flex items-center gap-2 text-emerald-900 font-bold text-xs uppercase tracking-wider mb-2">
-                    <Sparkles className="w-4 h-4 text-emerald-600" />
-                    <span>All Bookings Include Complimentary Amenities</span>
-                </div>
-                <div className="grid grid-cols-2 sm:grid-cols-4 gap-2 text-[11px] text-emerald-800 font-medium">
-                    <div className="flex items-center gap-1.5 bg-white/70 px-2 py-1.5 rounded-lg border border-emerald-100">
-                        <span className="text-emerald-600 font-bold">✓</span> Optics
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-white/70 px-2 py-1.5 rounded-lg border border-emerald-100">
-                        <span className="text-emerald-600 font-bold">✓</span> Cold Water
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-white/70 px-2 py-1.5 rounded-lg border border-emerald-100">
-                        <span className="text-emerald-600 font-bold">✓</span> Ponchos
-                    </div>
-                    <div className="flex items-center gap-1.5 bg-white/70 px-2 py-1.5 rounded-lg border border-emerald-100">
-                        <span className="text-emerald-600 font-bold">✓</span> Gate Clearance
+            {/* Complimentary Inclusions Strip */}
+            <div className="bg-[#F7F4EC] border border-[#241D17]/15 p-3.5">
+                <div className="flex flex-wrap items-center justify-between gap-2 text-[11px] font-mono text-[#1C3322]">
+                    <span className="uppercase tracking-[0.16em] text-[#9A7125] font-semibold">
+                        Standard Onboard:
+                    </span>
+                    <div className="flex flex-wrap items-center gap-x-4 gap-y-1">
+                        {['10×42 Optics', 'Spring Water', 'Fleece Ponchos', 'Gate Clearance'].map(
+                            (item) => (
+                                <span key={item} className="inline-flex items-center gap-1">
+                                    <Check className="w-3 h-3 text-[#9A7125]" />
+                                    {item}
+                                </span>
+                            )
+                        )}
                     </div>
                 </div>
             </div>
 
-            <div>
-                <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
-                    1. Select Safari &amp; Date
+            {/* 01. Experience & Date */}
+            <div className="space-y-3">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#122216] font-bold">
+                    01 · Safari Experience &amp; Date
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label htmlFor="select-package" className="sr-only">Safari Package</label>
+                        <label htmlFor="select-package" className="sr-only">
+                            Safari Package
+                        </label>
                         <select
                             id="select-package"
-                            aria-label="Safari Package"
                             value={props.packageId}
                             onChange={(e) => props.setPackageId(e.target.value)}
-                            className="w-full min-h-[46px] px-3 py-2.5 text-sm sm:text-xs text-stone-900 bg-white font-semibold rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
+                            className={`${INPUT_CLASS} cursor-pointer`}
                         >
                             {SAFARI_PACKAGES.map((p) => (
-                                <option key={p.id} value={p.id} className="text-stone-900 bg-white py-1.5">
-                                    {p.title} ({format(p.basePriceZAR)} {p.isVehicleRate ? 'private vehicle' : '/ person'})
+                                <option key={p.id} value={p.id}>
+                                    {p.title} ({format(p.basePriceZAR)}{' '}
+                                    {p.isVehicleRate ? 'vehicle' : '/ pp'})
                                 </option>
                             ))}
                         </select>
                     </div>
-
                     <div>
-                        <label htmlFor="select-date" className="sr-only">Safari Date</label>
+                        <label htmlFor="select-date" className="sr-only">
+                            Safari Date
+                        </label>
                         <input
                             id="select-date"
-                            aria-label="Safari Date"
                             type="date"
                             required
                             value={props.date}
                             onChange={(e) => props.setDate(e.target.value)}
-                            className="w-full min-h-[46px] px-3 py-2.5 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                            className={INPUT_CLASS}
                         />
                     </div>
                 </div>
             </div>
 
-            <div>
-                <div className="flex items-center justify-between mb-2">
-                    <span className="text-xs font-bold uppercase tracking-wider text-[#1C3322]">
-                        2. Party Configuration &amp; Logistics
+            {/* 02. Party & Logistics */}
+            <div className="space-y-3 pt-4 border-t border-[#241D17]/10">
+                <div className="flex items-center justify-between">
+                    <span className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#122216] font-bold">
+                        02 · Party Size &amp; Transfers
                     </span>
-                    <span className="text-[11px] font-semibold text-emerald-800 bg-emerald-50 px-2 py-0.5 rounded-full flex items-center gap-1 border border-emerald-200">
-                        <Users className="w-3 h-3" />
+                    <span className="font-mono text-[11px] text-[#9A7125] inline-flex items-center gap-1">
+                        <Users className="w-3.5 h-3.5" />
                         {totalPartyCount} Explorer{totalPartyCount > 1 ? 's' : ''}
                     </span>
                 </div>
 
-                <div className="grid grid-cols-2 gap-3 mb-3">
-                    <div className="bg-stone-50 border border-stone-200 p-2.5 rounded-xl">
-                        <span className="block text-[11px] font-bold text-stone-700 mb-1.5">
+                <div className="grid grid-cols-2 gap-3">
+                    <div className="bg-[#FDFBF7] border border-[#241D17]/15 p-3">
+                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-2">
                             Adults (12+ yrs)
                         </span>
-                        <div className="flex items-center justify-between bg-white border border-stone-300 rounded-lg overflow-hidden shadow-sm">
+                        <div className="flex items-center justify-between bg-white border border-[#241D17]/20">
                             <button
                                 type="button"
                                 onClick={() => props.setAdults(Math.max(1, props.adults - 1))}
-                                className="w-11 h-10 flex items-center justify-center text-stone-700 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer transition select-none"
+                                className="w-10 h-9 flex items-center justify-center text-[#122216] hover:bg-[#F7F4EC] cursor-pointer transition"
                                 aria-label="Decrease Adults"
                             >
-                                <Minus className="w-4 h-4" />
+                                <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="text-base font-bold text-[#1C3322]">
+                            <span className="font-mono text-sm font-bold text-[#122216]">
                                 {props.adults}
                             </span>
                             <button
                                 type="button"
                                 onClick={() => props.setAdults(Math.min(20, props.adults + 1))}
-                                className="w-11 h-10 flex items-center justify-center text-stone-700 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer transition select-none"
+                                className="w-10 h-9 flex items-center justify-center text-[#122216] hover:bg-[#F7F4EC] cursor-pointer transition"
                                 aria-label="Increase Adults"
                             >
-                                <Plus className="w-4 h-4" />
+                                <Plus className="w-3.5 h-3.5" />
                             </button>
                         </div>
                     </div>
 
-                    <div className="bg-stone-50 border border-stone-200 p-2.5 rounded-xl">
-                        <span className="block text-[11px] font-bold text-stone-700 mb-1.5">
-                            Children (4-11 yrs)
+                    <div className="bg-[#FDFBF7] border border-[#241D17]/15 p-3">
+                        <span className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-2">
+                            Children (4–11 yrs)
                         </span>
-                        <div className="flex items-center justify-between bg-white border border-stone-300 rounded-lg overflow-hidden shadow-sm">
+                        <div className="flex items-center justify-between bg-white border border-[#241D17]/20">
                             <button
                                 type="button"
-                                onClick={() => props.setChildrenCount(Math.max(0, props.childrenCount - 1))}
-                                className="w-11 h-10 flex items-center justify-center text-stone-700 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer transition select-none"
+                                onClick={() =>
+                                    props.setChildrenCount(Math.max(0, props.childrenCount - 1))
+                                }
+                                className="w-10 h-9 flex items-center justify-center text-[#122216] hover:bg-[#F7F4EC] cursor-pointer transition"
                                 aria-label="Decrease Children"
                             >
-                                <Minus className="w-4 h-4" />
+                                <Minus className="w-3.5 h-3.5" />
                             </button>
-                            <span className="text-base font-bold text-[#1C3322]">
+                            <span className="font-mono text-sm font-bold text-[#122216]">
                                 {props.childrenCount}
                             </span>
                             <button
                                 type="button"
-                                onClick={() => props.setChildrenCount(Math.min(10, props.childrenCount + 1))}
-                                className="w-11 h-10 flex items-center justify-center text-stone-700 hover:bg-stone-100 active:bg-stone-200 font-bold cursor-pointer transition select-none"
+                                onClick={() =>
+                                    props.setChildrenCount(Math.min(10, props.childrenCount + 1))
+                                }
+                                className="w-10 h-9 flex items-center justify-center text-[#122216] hover:bg-[#F7F4EC] cursor-pointer transition"
                                 aria-label="Increase Children"
                             >
-                                <Plus className="w-4 h-4" />
+                                <Plus className="w-3.5 h-3.5" />
                             </button>
                         </div>
                     </div>
@@ -433,7 +451,10 @@ function BookingFormView(props: BookingFormViewProps) {
 
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
-                        <label htmlFor="select-pickup" className="block text-[11px] font-semibold text-stone-700 mb-1 flex items-center gap-1">
+                        <label
+                            htmlFor="select-pickup"
+                            className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                        >
                             <MapPin className="w-3 h-3 text-[#C2933D]" />
                             <span>Pickup Location</span>
                         </label>
@@ -441,22 +462,33 @@ function BookingFormView(props: BookingFormViewProps) {
                             id="select-pickup"
                             value={props.pickupPoint}
                             onChange={(e) => props.setPickupPoint(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
+                            className={`${INPUT_CLASS} cursor-pointer`}
                         >
-                            <option value="Hippo Hollow Country Estate (Hazyview)">Hippo Hollow Country Estate (Hazyview)</option>
-                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)</option>
+                            <option value="Hippo Hollow Country Estate (Hazyview)">
+                                Hippo Hollow Country Estate (Hazyview)
+                            </option>
+                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">
+                                Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)
+                            </option>
                             <option value="Hazyview Lodge / Hotel">Other Hazyview Lodge / Hotel</option>
                             <option value="Phabeni Gate (Kruger)">Phabeni Gate (Kruger)</option>
-                            <option value="Paul Kruger Gate (Skukuza side)">Paul Kruger Gate (Skukuza side)</option>
+                            <option value="Paul Kruger Gate (Skukuza side)">
+                                Paul Kruger Gate (Skukuza side)
+                            </option>
                             <option value="Numbi Gate">Numbi Gate</option>
-                            <option value="Malelane / Southern Zone">Malelane / Southern Lodge</option>
+                            <option value="Malelane / Southern Zone">
+                                Malelane / Southern Lodge
+                            </option>
                             <option value="KMIA Nelspruit Airport">KMIA Airport (Mbombela)</option>
                             <option value="Other">Other (Mention in notes)</option>
                         </select>
                     </div>
 
                     <div>
-                        <label htmlFor="select-dropoff" className="block text-[11px] font-semibold text-stone-700 mb-1 flex items-center gap-1">
+                        <label
+                            htmlFor="select-dropoff"
+                            className="flex items-center gap-1 font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                        >
                             <MapPin className="w-3 h-3 text-stone-400" />
                             <span>Drop-off Location</span>
                         </label>
@@ -464,118 +496,150 @@ function BookingFormView(props: BookingFormViewProps) {
                             id="select-dropoff"
                             value={props.dropoffPoint}
                             onChange={(e) => props.setDropoffPoint(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
+                            className={`${INPUT_CLASS} cursor-pointer`}
                         >
                             <option value="Same as Pickup Location">Same as Pickup Location</option>
-                            <option value="Hippo Hollow Country Estate (Hazyview)">Hippo Hollow Country Estate (Hazyview)</option>
-                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)</option>
+                            <option value="Hippo Hollow Country Estate (Hazyview)">
+                                Hippo Hollow Country Estate (Hazyview)
+                            </option>
+                            <option value="Perry's Bridge Hollow Boutique Hotel (Hazyview)">
+                                Perry&apos;s Bridge Hollow Boutique Hotel (Hazyview)
+                            </option>
                             <option value="Hazyview Lodge / Hotel">Other Hazyview Lodge / Hotel</option>
-                            <option value="Paul Kruger Gate Rest Point">Paul Kruger Gate Rest Point</option>
-                            <option value="Skukuza Camp Inside Kruger">Skukuza Camp Inside Kruger</option>
-                            <option value="KMIA Nelspruit Airport Shuttle">KMIA Airport Shuttle</option>
+                            <option value="Paul Kruger Gate Rest Point">
+                                Paul Kruger Gate Rest Point
+                            </option>
+                            <option value="Skukuza Camp Inside Kruger">
+                                Skukuza Camp Inside Kruger
+                            </option>
+                            <option value="KMIA Nelspruit Airport Shuttle">
+                                KMIA Airport Shuttle
+                            </option>
                             <option value="Other">Other (Specify in notes)</option>
                         </select>
                     </div>
                 </div>
             </div>
 
-            <div>
-                <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
-                    3. Optional Bush Add-ons
+            {/* 03. Optional Add-ons */}
+            <div className="space-y-3 pt-4 border-t border-[#241D17]/10">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#122216] font-bold">
+                    03 · Optional Field Add-ons
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
-                    <div className="flex items-center gap-2.5 p-3 rounded-xl border border-stone-300 bg-stone-50/70 hover:bg-stone-100 hover:border-[#1C3322] cursor-pointer transition shadow-sm">
+                    <label
+                        htmlFor="addon-breakfast"
+                        className={`flex items-center gap-3 p-3.5 border cursor-pointer transition ${
+                            props.includeBreakfast
+                                ? 'border-[#122216] bg-[#F7F4EC]'
+                                : 'border-[#241D17]/15 bg-white hover:border-[#C2933D]'
+                        }`}
+                    >
                         <input
                             id="addon-breakfast"
                             type="checkbox"
                             checked={props.includeBreakfast}
                             onChange={(e) => props.setIncludeBreakfast(e.target.checked)}
-                            className="w-5 h-5 rounded text-[#1C3322] border-stone-300 focus:ring-[#1C3322] cursor-pointer"
+                            className="w-4 h-4 accent-[#122216] cursor-pointer"
                         />
-                        <label htmlFor="addon-breakfast" className="cursor-pointer select-none">
-                            <span className="font-semibold block text-stone-900 text-sm sm:text-xs">Full Bush Breakfast Stop</span>
-                            <span className="text-[11px] text-stone-600 font-medium">+{format(180)} per explorer</span>
-                        </label>
-                    </div>
+                        <span>
+                            <span className="font-semibold block text-[#122216]">
+                                Full Bush Breakfast Stop
+                            </span>
+                            <span className="font-mono text-[11px] text-[#5C5349]">
+                                +{format(180)} per explorer
+                            </span>
+                        </span>
+                    </label>
 
-                    <div className="flex items-center gap-2.5 p-3 rounded-xl border border-stone-300 bg-stone-50/70 hover:bg-stone-100 hover:border-[#1C3322] cursor-pointer transition shadow-sm">
+                    <label
+                        htmlFor="addon-lens"
+                        className={`flex items-center gap-3 p-3.5 border cursor-pointer transition ${
+                            props.includeLensRental
+                                ? 'border-[#122216] bg-[#F7F4EC]'
+                                : 'border-[#241D17]/15 bg-white hover:border-[#C2933D]'
+                        }`}
+                    >
                         <input
                             id="addon-lens"
                             type="checkbox"
                             checked={props.includeLensRental}
                             onChange={(e) => props.setIncludeLensRental(e.target.checked)}
-                            className="w-5 h-5 rounded text-[#1C3322] border-stone-300 focus:ring-[#1C3322] cursor-pointer"
+                            className="w-4 h-4 accent-[#122216] cursor-pointer"
                         />
-                        <label htmlFor="addon-lens" className="cursor-pointer select-none">
-                            <span className="font-semibold block text-stone-900 text-sm sm:text-xs">Telephoto Safari Lens Hire</span>
-                            <span className="text-[11px] text-stone-600 font-medium">+{format(650)} / day rental</span>
-                        </label>
-                    </div>
+                        <span>
+                            <span className="font-semibold block text-[#122216]">
+                                Telephoto Lens Hire
+                            </span>
+                            <span className="font-mono text-[11px] text-[#5C5349]">
+                                +{format(650)} / day rental
+                            </span>
+                        </span>
+                    </label>
                 </div>
             </div>
 
-            <div>
-                <div className="block text-xs font-bold uppercase tracking-wider text-[#1C3322] mb-1.5">
-                    4. Primary Guest Contact Details
+            {/* 04. Guest Contact */}
+            <div className="space-y-3 pt-4 border-t border-[#241D17]/10">
+                <div className="font-mono text-[11px] uppercase tracking-[0.2em] text-[#122216] font-bold">
+                    04 · Lead Explorer Contact
                 </div>
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
-                    <div>
-                        <label htmlFor="input-fullname" className="sr-only">Full Name</label>
-                        <input
-                            id="input-fullname"
-                            type="text"
-                            required
-                            placeholder="Full Name *"
-                            value={props.fullName}
-                            onChange={(e) => props.setFullName(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor="input-email" className="sr-only">Email Address</label>
-                        <input
-                            id="input-email"
-                            type="email"
-                            required
-                            placeholder="Email Address *"
-                            value={props.email}
-                            onChange={(e) => props.setEmail(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
-                        />
-                    </div>
-                    <div>
-                        <label htmlFor="input-phone" className="sr-only">WhatsApp / Phone</label>
-                        <input
-                            id="input-phone"
-                            type="tel"
-                            required
-                            placeholder="WhatsApp / Phone *"
-                            value={props.phone}
-                            onChange={(e) => props.setPhone(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
-                        />
-                    </div>
+                    <input
+                        id="input-fullname"
+                        type="text"
+                        required
+                        placeholder="Full Name *"
+                        aria-label="Full Name"
+                        value={props.fullName}
+                        onChange={(e) => props.setFullName(e.target.value)}
+                        className={INPUT_CLASS}
+                    />
+                    <input
+                        id="input-email"
+                        type="email"
+                        required
+                        placeholder="Email Address *"
+                        aria-label="Email Address"
+                        value={props.email}
+                        onChange={(e) => props.setEmail(e.target.value)}
+                        className={INPUT_CLASS}
+                    />
+                    <input
+                        id="input-phone"
+                        type="tel"
+                        required
+                        placeholder="WhatsApp / Phone *"
+                        aria-label="WhatsApp or Phone"
+                        value={props.phone}
+                        onChange={(e) => props.setPhone(e.target.value)}
+                        className={INPUT_CLASS}
+                    />
                 </div>
             </div>
 
-            <div className="bg-[#FAF8F5] p-4 rounded-2xl border border-[#C2933D]/40 space-y-2.5">
-                <div className="flex items-center justify-between">
-                    <div className="flex items-center gap-1.5 text-xs font-bold uppercase tracking-wider text-[#1C3322]">
-                        <FileText className="w-3.5 h-3.5 text-[#C2933D]" />
-                        <span>5. SANParks Gate Permit Identification</span>
+            {/* 05. SANParks Gate Permit ID */}
+            <div className="bg-[#F7F4EC] p-4 border border-[#C2933D]/40 space-y-3">
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                    <div className="flex items-center gap-1.5 font-mono text-[11px] font-bold uppercase tracking-[0.18em] text-[#122216]">
+                        <FileText className="w-3.5 h-3.5 text-[#9A7125]" />
+                        <span>05 · SANParks Gate Permit ID</span>
                     </div>
-                    <span className="text-[10px] bg-emerald-100 text-emerald-800 font-semibold px-2 py-0.5 rounded">
-                        Required for Kruger Entry
+                    <span className="font-mono text-[10px] uppercase tracking-wider text-[#9A7125]">
+                        Mandatory for Kruger Entry
                     </span>
                 </div>
-                <p className="text-[11px] text-stone-600 leading-tight">
-                    SANParks gate control strictly requires an official SA ID or passport number registered to your booking permit.
+                <p className="text-[11px] text-[#5C5349] leading-relaxed">
+                    SANParks gate control requires an official SA ID or passport number linked to your safari entry permit.
                 </p>
 
                 <div className="grid grid-cols-1 sm:grid-cols-3 gap-3">
                     <div>
-                        <label htmlFor="select-idtype" className="block text-[11px] font-semibold text-stone-700 mb-1">
-                            Identification Type
+                        <label
+                            htmlFor="select-idtype"
+                            className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                        >
+                            Document Type
                         </label>
                         <select
                             id="select-idtype"
@@ -587,7 +651,7 @@ function BookingFormView(props: BookingFormViewProps) {
                                     props.setNationality('South African');
                                 }
                             }}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm cursor-pointer"
+                            className={`${INPUT_CLASS} cursor-pointer`}
                         >
                             <option value="passport">International Passport</option>
                             <option value="sa_id">South African ID</option>
@@ -595,73 +659,84 @@ function BookingFormView(props: BookingFormViewProps) {
                     </div>
 
                     <div>
-                        <label htmlFor="input-idnumber" className="block text-[11px] font-semibold text-stone-700 mb-1">
+                        <label
+                            htmlFor="input-idnumber"
+                            className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                        >
                             {props.idType === 'sa_id' ? '13-Digit SA ID *' : 'Passport Number *'}
                         </label>
                         <input
                             id="input-idnumber"
                             type="text"
                             required
-                            placeholder={props.idType === 'sa_id' ? 'e.g. 9001015009087' : 'e.g. A12345678'}
+                            placeholder={props.idType === 'sa_id' ? '9001015009087' : 'A12345678'}
                             value={props.idNumber}
                             onChange={(e) => props.setIdNumber(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                            className={INPUT_CLASS}
                         />
                     </div>
 
                     <div>
-                        <label htmlFor="input-nationality" className="block text-[11px] font-semibold text-stone-700 mb-1">
+                        <label
+                            htmlFor="input-nationality"
+                            className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                        >
                             Nationality *
                         </label>
                         <input
                             id="input-nationality"
                             type="text"
                             required
-                            placeholder="e.g. British, German, South African"
+                            placeholder="e.g. British, German, SA"
                             value={props.nationality}
                             onChange={(e) => props.setNationality(e.target.value)}
-                            className="w-full min-h-[44px] px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                            className={INPUT_CLASS}
                         />
                     </div>
                 </div>
             </div>
 
+            {/* Notes */}
             <div>
-                <label htmlFor="input-notes" className="block text-[11px] font-semibold text-stone-700 mb-1">
-                    Dietary / Lodge / Special Requests (Optional)
+                <label
+                    htmlFor="input-notes"
+                    className="block font-mono text-[10px] uppercase tracking-wider text-[#5C5349] mb-1"
+                >
+                    Lodge, Dietary or Flight Notes (Optional)
                 </label>
                 <textarea
                     id="input-notes"
                     rows={2}
-                    placeholder="Room preferences at Hippo Hollow or Perry's Bridge Hollow, dietary requirements, flight details..."
+                    placeholder="Room preferences at Hippo Hollow or Perry's Bridge Hollow, dietary notes, KMIA flight times..."
                     value={props.notes}
                     onChange={(e) => props.setNotes(e.target.value)}
-                    className="w-full px-3 py-2 text-sm sm:text-xs text-stone-900 bg-white placeholder:text-stone-400 font-medium rounded-xl border border-stone-300 focus:ring-2 focus:ring-[#1C3322] focus:outline-none shadow-sm"
+                    className="w-full px-3 py-2 text-sm sm:text-xs text-[#241D17] bg-white placeholder:text-stone-400 border border-[#241D17]/20 focus:border-[#122216] focus:outline-none"
                 />
             </div>
 
-            <div className="bg-[#F7F4EC] p-4 rounded-2xl border border-[#C2933D]/30 space-y-2">
-                <div className="flex items-center justify-between text-xs text-stone-600">
-                    <span>Estimated Total Safari Cost:</span>
-                    <span className="font-bold text-stone-900 text-sm">{format(computedZAR)}</span>
+            {/* Live Pricing Ledger & Submit */}
+            <div className="bg-[#122216] text-white p-5 space-y-2.5">
+                <div className="flex items-center justify-between text-xs text-stone-300 font-mono">
+                    <span>ESTIMATED TOTAL</span>
+                    <span className="text-white text-sm font-semibold">{format(computedZAR)}</span>
                 </div>
-                <div className="flex items-center justify-between text-xs text-emerald-800 font-semibold">
-                    <span>20% Deposit to Hold Booking:</span>
-                    <span>{format(estimatedDeposit)}</span>
+                <div className="flex items-center justify-between text-xs text-[#DEAE59] font-mono font-bold">
+                    <span>20% DEPOSIT TO HOLD VEHICLE</span>
+                    <span className="text-base">{format(estimatedDeposit)}</span>
                 </div>
-                <div className="flex items-center justify-between text-[11px] text-stone-500">
-                    <span>Balance Due on Arrival:</span>
+                <div className="flex items-center justify-between text-[11px] text-stone-400 font-mono pb-2 border-b border-white/10">
+                    <span>80% BALANCE DUE ON ARRIVAL</span>
                     <span>{format(estimatedBalance)}</span>
                 </div>
 
                 <button
                     type="submit"
                     disabled={props.loading}
-                    className="w-full mt-2 bg-[#1C3322] hover:bg-[#2B4D34] text-white font-bold py-3.5 px-6 rounded-xl text-xs uppercase tracking-wider transition shadow-lg flex items-center justify-center gap-2 cursor-pointer"
+                    className="w-full mt-2 bg-[#C2933D] hover:bg-[#DEAE59] text-[#122216] font-bold py-3.5 px-6 text-xs uppercase tracking-[0.18em] transition flex items-center justify-center gap-2 cursor-pointer disabled:opacity-60"
                 >
                     {props.loading ? (
                         <>
-                            <Loader2 className="w-4 h-4 animate-spin text-[#C2933D]" />
+                            <Loader2 className="w-4 h-4 animate-spin" />
                             <span>Creating Reservation Hold...</span>
                         </>
                     ) : (
@@ -699,6 +774,34 @@ export default function BookingModal({
     const [loading, setLoading] = useState(false);
     const [errorMessage, setErrorMessage] = useState('');
     const [apiResult, setApiResult] = useState<BookingResponse | null>(null);
+
+    // Sync props cleanly whenever the modal opens with a newly selected package, date, or party size
+    useEffect(() => {
+        if (!isOpen) return;
+        if (defaultPackageId) setPackageId(defaultPackageId);
+        if (defaultDate) setDate(defaultDate);
+        if (defaultAdults) setAdults(defaultAdults);
+    }, [isOpen, defaultPackageId, defaultDate, defaultAdults]);
+
+    // Lock body scroll and support Escape key close while open
+    useEffect(() => {
+        if (!isOpen) return;
+        const prevOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
+        const handleKey = (e: KeyboardEvent) => {
+            if (e.key === 'Escape') {
+                setApiResult(null);
+                setErrorMessage('');
+                onClose();
+            }
+        };
+        window.addEventListener('keydown', handleKey);
+        return () => {
+            document.body.style.overflow = prevOverflow;
+            window.removeEventListener('keydown', handleKey);
+        };
+    }, [isOpen, onClose]);
 
     if (!isOpen) return null;
 
@@ -764,22 +867,31 @@ export default function BookingModal({
     };
 
     return (
-        <div className="fixed inset-0 z-50 flex items-center justify-center bg-black/60 backdrop-blur-xs p-3 sm:p-4 overflow-y-auto">
-            <div className="relative w-full max-w-2xl bg-white rounded-3xl shadow-2xl border border-stone-200 max-h-[92vh] overflow-y-auto my-auto">
-                <div className="sticky top-0 z-10 flex items-center justify-between px-5 py-4 bg-[#1C3322] text-white rounded-t-3xl border-b border-emerald-900">
+        <div
+            role="dialog"
+            aria-modal="true"
+            aria-label="SAFARIC Reservation Engine"
+            onClick={(e) => {
+                if (e.target === e.currentTarget) handleResetAndClose();
+            }}
+            className="fixed inset-0 z-50 flex items-center justify-center bg-black/75 backdrop-blur-sm p-3 sm:p-4 overflow-y-auto"
+        >
+            <div className="relative w-full max-w-2xl bg-[#FDFBF7] border border-[#C2933D]/50 shadow-2xl max-h-[92vh] overflow-y-auto my-auto">
+                {/* Modal Top Bar */}
+                <div className="sticky top-0 z-10 flex items-center justify-between px-6 py-4 bg-[#122216] text-white border-b border-[#C2933D]/30">
                     <div>
-                        <p className="text-[10px] uppercase tracking-widest text-[#C2933D] font-bold">
-                            SAFARIC • Hazyview &amp; Kruger
-                        </p>
-                        <h3 className="font-serif text-lg sm:text-xl font-bold">
-                            {apiResult ? 'Reservation Summary' : 'Book Your Safari Experience'}
+                        <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#DEAE59]">
+                            SAFARIC · Hazyview &amp; Kruger
+                        </span>
+                        <h3 className="font-serif text-xl sm:text-2xl font-medium">
+                            {apiResult ? 'Reservation Summary' : 'Reserve Your Expedition'}
                         </h3>
                     </div>
                     <button
                         type="button"
                         onClick={handleResetAndClose}
                         aria-label="Close booking modal"
-                        className="p-2 rounded-full bg-white/10 hover:bg-white/20 text-white transition cursor-pointer"
+                        className="p-2 border border-white/15 hover:border-[#DEAE59] text-stone-300 hover:text-white transition cursor-pointer"
                     >
                         <X className="w-4 h-4" />
                     </button>

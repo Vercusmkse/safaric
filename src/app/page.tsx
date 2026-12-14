@@ -1,6 +1,8 @@
 'use client';
 
 import React, { useState } from 'react';
+import Link from 'next/link';
+import Image from 'next/image';
 import Navbar from '@/components/layout/Navbar';
 import Hero from '@/components/safari/Hero';
 import FreeAmenitiesSection from '@/components/safari/FreeAmenitiesSection';
@@ -12,8 +14,10 @@ import ImpactSection from '@/components/safari/ImpactSection';
 import BookingModal from '@/components/booking/BookingModal';
 import StickyBookingBar from '@/components/booking/StickyBookingBar';
 import { DiurnalTimeline } from '@/components/safari/DiurnalTimeline';
+import { ScrollProgress, Reveal } from '@/components/ui/MotionPrimitives';
+import { PARTNER_LODGES } from '@/data/packages';
 import { SafariPackage } from '@/types/safari';
-import { Phone, Mail, MapPin, Globe, MessageCircle } from 'lucide-react';
+import { Phone, Mail, MapPin, MessageCircle, ArrowUpRight, ExternalLink } from 'lucide-react';
 
 export default function HomePage() {
     const [modalOpen, setModalOpen] = useState(false);
@@ -41,152 +45,272 @@ export default function HomePage() {
 
     return (
         <main className="min-h-screen flex flex-col bg-[#122216] text-stone-100">
-            {/* Global Navigation */}
+            {/* Top Architectural Scroll Progress */}
+            <ScrollProgress />
+
+            {/* Global Editorial Navigation */}
             <Navbar onOpenBooking={() => setModalOpen(true)} />
 
-            {/* Sticky Real-Time Booking Bar */}
+            {/* Floating Bottom Quick-Reserve Dock */}
             <StickyBookingBar onOpenBookingModal={handleStickyBarBook} />
 
-            {/* Hero Section */}
+            {/* Full-Bleed Asymmetric Hero */}
             <Hero onQuickBook={handleHeroQuickBook} />
 
-            {/* Inclusive Bush Amenities (Binoculars, Waters, Ponchos) */}
+            {/* Standard Onboard Field Provisions */}
             <FreeAmenitiesSection />
 
-            {/* Safari Expeditions & Pricing Grid */}
+            {/* Curated Expeditions & Pricing Grid */}
             <PackageSection onSelectPackage={handleSelectPackage} />
 
-            {/* Flagship Big Five Field Encounters */}
+            {/* Flagship Big Five Expandable Accordion & Field Dossiers */}
             <BigFiveShowcase />
 
-            {/* Categorized Field Photo Archive (Wild Dogs, Birds, Predators, Giants) */}
+            {/* Categorized Field Photo Archive & Darkroom Lightbox */}
             <CategorizedGallery />
 
-            {/* Interactive "Day in the Bush" Diurnal Timeline */}
+            {/* Interactive Solar-Arc Diurnal Timeline */}
             <DiurnalTimeline />
 
-            {/* Logistics & Ground Services */}
-            <ServicesSection />
+            {/* Ground Operations & Logistics Matrix */}
+            <ServicesSection onInquire={() => setModalOpen(true)} />
 
             {/* Conservation & Community Impact */}
             <ImpactSection />
 
-            {/* Direct Contact & Operations Desk */}
-            <section id="contact" className="py-20 bg-[#F7F4EC] border-t border-stone-200 text-stone-900">
+            {/* Direct Operations Desk */}
+            <section id="contact" className="py-24 bg-[#F7F4EC] border-t border-[#241D17]/10 text-[#241D17]">
                 <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
-                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-center">
+                    <div className="grid grid-cols-1 lg:grid-cols-12 gap-12 items-stretch">
+                        {/* Left Operations Directory */}
+                        <Reveal className="lg:col-span-6 flex flex-col justify-between space-y-8">
+                            <div className="space-y-4">
+                                <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.26em] text-[#9A7125]">
+                                    <span className="w-6 h-[1px] bg-[#C2933D]" />
+                                    <span>Direct Operations Desk</span>
+                                </div>
+                                <h2 className="font-serif text-4xl sm:text-5xl font-medium text-[#122216] leading-[1.06]">
+                                    Plan Directly With Our Kruger Team
+                                </h2>
+                                <p className="text-sm text-[#5C5349] font-light leading-relaxed max-w-lg">
+                                    Speak straight to our Hazyview dispatchers for live vehicle availability, gate logistics, partner lodge pairings, and custom itineraries.
+                                </p>
+                            </div>
 
-                        <div className="lg:col-span-6 space-y-6">
-                            <span className="text-xs font-bold uppercase tracking-[0.25em] text-[#C2933D]">
-                                Direct Reservations Desk
-                            </span>
-                            <h2 className="font-serif text-3xl sm:text-5xl font-bold text-[#1C3322]">
-                                Start Planning Your Kruger Journey
-                            </h2>
-                            <p className="text-stone-600 text-sm sm:text-base font-light leading-relaxed">
-                                Connect directly with our local Kruger operations desk for vehicle availability, gate logistics, lodge pickups, and tailor-made itineraries.
-                            </p>
-
-                            <div className="space-y-3 pt-2">
+                            <div className="border-t border-[#241D17]/15 divide-y divide-[#241D17]/15">
                                 <a
                                     href="https://wa.me/27836213226?text=Hello%20SAFARIC!%20I%20would%20like%20to%20inquire%20about%20a%20Kruger%20safari."
                                     target="_blank"
                                     rel="noopener noreferrer"
-                                    className="flex items-center gap-4 p-4 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-[#25D366] transition group"
+                                    className="group flex items-center justify-between py-4 hover:pl-2 transition-all"
                                 >
-                                    <div className="w-10 h-10 rounded-lg bg-[#25D366]/20 text-[#25D366] flex items-center justify-center flex-shrink-0 group-hover:bg-[#25D366] group-hover:text-white transition">
-                                        <MessageCircle className="w-5 h-5" />
+                                    <div className="flex items-center gap-4">
+                                        <MessageCircle className="w-4 h-4 text-[#9A7125]" />
+                                        <div>
+                                            <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C5349]">
+                                                WhatsApp Direct Desk
+                                            </span>
+                                            <span className="text-sm font-semibold text-[#122216]">
+                                                +27 83 621 3226
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <span className="text-[10px] text-stone-400 uppercase font-semibold block">WhatsApp Direct Desk</span>
-                                        <span className="text-sm font-bold text-[#1C3322]">+27 83 621 3226</span>
-                                    </div>
+                                    <ArrowUpRight className="w-4 h-4 text-[#5C5349] group-hover:text-[#9A7125] transition-colors" />
                                 </a>
 
                                 <a
                                     href="tel:+27836213226"
-                                    className="flex items-center gap-4 p-4 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-[#C2933D] transition"
+                                    className="group flex items-center justify-between py-4 hover:pl-2 transition-all"
                                 >
-                                    <div className="w-10 h-10 rounded-lg bg-[#1C3322] text-[#C2933D] flex items-center justify-center flex-shrink-0">
-                                        <Phone className="w-5 h-5" />
+                                    <div className="flex items-center gap-4">
+                                        <Phone className="w-4 h-4 text-[#9A7125]" />
+                                        <div>
+                                            <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C5349]">
+                                                Reservations Line
+                                            </span>
+                                            <span className="text-sm font-semibold text-[#122216]">
+                                                +27 83 621 3226
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <span className="text-[10px] text-stone-400 uppercase font-semibold block">Reservations Phone</span>
-                                        <span className="text-sm font-bold text-[#1C3322]">+27 83 621 3226</span>
-                                    </div>
+                                    <ArrowUpRight className="w-4 h-4 text-[#5C5349] group-hover:text-[#9A7125] transition-colors" />
                                 </a>
 
                                 <a
                                     href="mailto:reservations@safarictours.com"
-                                    className="flex items-center gap-4 p-4 rounded-xl bg-white border border-stone-200 shadow-sm hover:border-[#C2933D] transition"
+                                    className="group flex items-center justify-between py-4 hover:pl-2 transition-all"
                                 >
-                                    <div className="w-10 h-10 rounded-lg bg-[#1C3322] text-[#C2933D] flex items-center justify-center flex-shrink-0">
-                                        <Mail className="w-5 h-5" />
+                                    <div className="flex items-center gap-4">
+                                        <Mail className="w-4 h-4 text-[#9A7125]" />
+                                        <div>
+                                            <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C5349]">
+                                                Email Operations
+                                            </span>
+                                            <span className="text-sm font-semibold text-[#122216]">
+                                                reservations@safarictours.com
+                                            </span>
+                                        </div>
                                     </div>
-                                    <div>
-                                        <span className="text-[10px] text-stone-400 uppercase font-semibold block">Email Operations</span>
-                                        <span className="text-sm font-bold text-[#1C3322]">reservations@safarictours.com</span>
-                                    </div>
+                                    <ArrowUpRight className="w-4 h-4 text-[#5C5349] group-hover:text-[#9A7125] transition-colors" />
                                 </a>
 
-                                <div className="flex items-center gap-4 p-4 rounded-xl bg-white border border-stone-200 shadow-sm">
-                                    <div className="w-10 h-10 rounded-lg bg-[#1C3322] text-[#C2933D] flex items-center justify-center flex-shrink-0">
-                                        <MapPin className="w-5 h-5" />
-                                    </div>
+                                <div className="flex items-center gap-4 py-4">
+                                    <MapPin className="w-4 h-4 text-[#9A7125] flex-shrink-0" />
                                     <div>
-                                        <span className="text-[10px] text-stone-400 uppercase font-semibold block">Operational Hub</span>
-                                        <span className="text-sm font-bold text-[#1C3322]">Kruger National Park &amp; Hazyview, Mpumalanga</span>
-                                    </div>
-                                </div>
-
-                                <div className="flex items-center gap-4 p-4 rounded-xl bg-white border border-stone-200 shadow-sm">
-                                    <div className="w-10 h-10 rounded-lg bg-[#1C3322] text-[#C2933D] flex items-center justify-center flex-shrink-0">
-                                        <Globe className="w-5 h-5" />
-                                    </div>
-                                    <div>
-                                        <span className="text-[10px] text-stone-400 uppercase font-semibold block">Official Website</span>
-                                        <span className="text-sm font-bold text-[#1C3322]">safarictours.com</span>
+                                        <span className="block font-mono text-[10px] uppercase tracking-[0.18em] text-[#5C5349]">
+                                            Operational Hub
+                                        </span>
+                                        <span className="text-sm font-semibold text-[#122216]">
+                                            Kruger National Park &amp; Hazyview, Mpumalanga
+                                        </span>
                                     </div>
                                 </div>
                             </div>
-                        </div>
+                        </Reveal>
 
-                        {/* Direct Booking Card */}
-                        <div className="lg:col-span-6 bg-[#1C3322] text-white p-8 sm:p-10 rounded-3xl border border-[#C2933D]/40 shadow-2xl">
-                            <span className="text-xs uppercase font-bold text-[#DEAE59] tracking-widest block mb-2">
-                                Real-Time Availability
-                            </span>
-                            <h3 className="font-serif text-3xl font-bold text-white mb-4">
-                                Book Directly With Official Guides
-                            </h3>
-                            <p className="text-xs sm:text-sm text-stone-300 font-light leading-relaxed mb-8">
-                                Eliminate third-party agent markups. Booking directly with SAFARIC guarantees vehicle exclusivity options, complimentary blankets/ponchos/water, and flexible departure schedules.
-                            </p>
-                            <button
-                                onClick={() => setModalOpen(true)}
-                                className="w-full bg-gradient-to-r from-[#C2933D] to-[#DEAE59] text-[#122216] font-bold py-3.5 px-6 rounded-xl text-xs uppercase tracking-wider transition hover:brightness-110 shadow-lg cursor-pointer"
-                            >
-                                Launch Booking Engine
-                            </button>
-                        </div>
+                        {/* Right Architectural Direct Booking Card */}
+                        <Reveal delayMs={100} className="lg:col-span-6">
+                            <div className="h-full bg-[#122216] text-white p-8 sm:p-12 border border-[#C2933D]/40 flex flex-col justify-between gap-10 safari-grain">
+                                <div className="space-y-4">
+                                    <span className="font-mono text-[11px] uppercase tracking-[0.24em] text-[#DEAE59] block">
+                                        Zero Agency Markups
+                                    </span>
+                                    <h3 className="font-serif text-3xl sm:text-4xl font-normal text-white leading-tight">
+                                        Book Directly With Registered South African Guides
+                                    </h3>
+                                    <p className="text-sm text-stone-300 font-light leading-relaxed">
+                                        Reserving directly with SAFARIC guarantees strict 6-guest vehicle caps, transparent 2026/2027 SANParks gate fees, complimentary field optics, and a 20% deposit hold with Paystack protection.
+                                    </p>
+                                </div>
 
+                                <div className="space-y-4 pt-6 border-t border-white/10">
+                                    <div className="grid grid-cols-2 gap-4 text-xs font-mono">
+                                        <div>
+                                            <span className="block text-stone-400 text-[10px] uppercase tracking-wider">
+                                                Deposit Policy
+                                            </span>
+                                            <span className="text-[#EAD5A8] mt-0.5 block">
+                                                20% Hold · 80% Arrival
+                                            </span>
+                                        </div>
+                                        <div>
+                                            <span className="block text-stone-400 text-[10px] uppercase tracking-wider">
+                                                Accreditation
+                                            </span>
+                                            <span className="text-[#EAD5A8] mt-0.5 block">
+                                                Tourism Act No. 3
+                                            </span>
+                                        </div>
+                                    </div>
+
+                                    <button
+                                        type="button"
+                                        onClick={() => setModalOpen(true)}
+                                        className="group w-full bg-[#C2933D] hover:bg-[#DEAE59] text-[#122216] font-bold py-4 px-6 text-xs uppercase tracking-[0.18em] transition flex items-center justify-center gap-2 cursor-pointer"
+                                    >
+                                        <span>Launch Reservation Engine</span>
+                                        <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                    </button>
+                                </div>
+                            </div>
+                        </Reveal>
                     </div>
                 </div>
             </section>
 
-            {/* Footer */}
-            <footer className="bg-[#122216] text-stone-400 border-t border-[#C2933D]/20 py-12">
-                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 text-center space-y-4">
-                    <div className="tracking-widest uppercase font-semibold text-xs text-[#DEAE59]">
-                        PEOPLE &nbsp;|&nbsp; WILDLIFE &nbsp;|&nbsp; CONSERVATION &nbsp;|&nbsp; SUSTAINABLE TOURISM
+            {/* Architectural Multi-Column Footer */}
+            <footer className="bg-[#0B160E] text-stone-400 border-t border-[#C2933D]/25 pt-16 pb-24 md:pb-14">
+                <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                    <div className="grid grid-cols-1 md:grid-cols-12 gap-10 pb-12 border-b border-white/10">
+                        {/* Brand Column */}
+                        <div className="md:col-span-5 space-y-4">
+                            <div className="flex items-center gap-3">
+                                <div className="w-10 h-10 rounded-full overflow-hidden border border-[#C2933D]/50 bg-white flex-shrink-0">
+                                    <Image
+                                        src="/logoo.jpg"
+                                        alt="SAFARIC Logo"
+                                        width={40}
+                                        height={40}
+                                        className="w-full h-full object-cover"
+                                    />
+                                </div>
+                                <div>
+                                    <span className="font-serif text-2xl tracking-[0.2em] text-white block leading-none">
+                                        SAFARIC
+                                    </span>
+                                    <span className="font-mono text-[9px] uppercase tracking-[0.26em] text-[#DEAE59] mt-1 block">
+                                        Nature Connects Us
+                                    </span>
+                                </div>
+                            </div>
+                            <p className="text-xs text-stone-400 font-light leading-relaxed max-w-sm">
+                                Registered South African safari operator conducting small-group open 4x4 game drives, private photography charters, and Hazyview lodge packages across Kruger National Park.
+                            </p>
+                        </div>
+
+                        {/* Navigation Column */}
+                        <div className="md:col-span-3 space-y-3">
+                            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#DEAE59]">
+                                Navigation
+                            </span>
+                            <ul className="space-y-2 text-xs">
+                                {[
+                                    { label: 'Expeditions & Pricing', href: '/#safaris' },
+                                    { label: 'The Big Five Dossiers', href: '/#big-five' },
+                                    { label: 'Field Photo Archive', href: '/#gallery' },
+                                    { label: 'Ground Services', href: '/#services' },
+                                    { label: 'Conservation Impact', href: '/#impact' },
+                                ].map((item) => (
+                                    <li key={item.href}>
+                                        <Link
+                                            href={item.href}
+                                            className="hover:text-[#EAD5A8] transition-colors"
+                                        >
+                                            {item.label}
+                                        </Link>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
+
+                        {/* Partner Lodges Column */}
+                        <div className="md:col-span-4 space-y-3">
+                            <span className="block font-mono text-[10px] uppercase tracking-[0.22em] text-[#DEAE59]">
+                                Hazyview Partner Estates
+                            </span>
+                            <ul className="space-y-3 text-xs">
+                                {Object.values(PARTNER_LODGES).map((lodge) => (
+                                    <li key={lodge.id}>
+                                        <a
+                                            href={lodge.website}
+                                            target="_blank"
+                                            rel="noopener noreferrer"
+                                            className="group inline-flex items-center gap-1.5 text-stone-200 hover:text-[#EAD5A8] transition-colors font-medium"
+                                        >
+                                            <span>{lodge.name}</span>
+                                            <ExternalLink className="w-3 h-3 text-[#C2933D]" />
+                                        </a>
+                                        <span className="block text-[11px] text-stone-500 mt-0.5">
+                                            {lodge.location} · {lodge.gateProximity}
+                                        </span>
+                                    </li>
+                                ))}
+                            </ul>
+                        </div>
                     </div>
-                    <p className="text-xs text-stone-500">
-                        &copy; 2026 SAFARIC. All rights reserved. Registered South African Safari Tour Operator under the Tourism Act.
-                    </p>
+
+                    <div className="pt-8 flex flex-col sm:flex-row items-center justify-between gap-4 text-[11px] font-mono text-stone-500">
+                        <p>
+                            &copy; 2026 SAFARIC Tours. Registered South African Tour Operator under the Tourism Act.
+                        </p>
+                        <p className="tracking-[0.2em] uppercase text-[#C2933D]/80">
+                            People · Wildlife · Conservation
+                        </p>
+                    </div>
                 </div>
             </footer>
 
-            {/* Wizard Modal */}
+            {/* Reservation Engine Modal */}
             <BookingModal
                 isOpen={modalOpen}
                 onClose={() => setModalOpen(false)}

@@ -3,7 +3,8 @@
 import React, { useState, useEffect, useCallback } from 'react';
 import Image from 'next/image';
 import { GALLERY_CATEGORIES, GALLERY_PHOTOS, GalleryPhoto } from '@/data/gallery';
-import { Camera, MapPin, ChevronLeft, ChevronRight, X, Eye, Images } from 'lucide-react';
+import { MapPin, ChevronLeft, ChevronRight, X, ArrowUpRight } from 'lucide-react';
+import { Reveal } from '@/components/ui/MotionPrimitives';
 
 export default function CategorizedGallery() {
     const [activeCategory, setActiveCategory] = useState<string | null>(null);
@@ -38,101 +39,111 @@ export default function CategorizedGallery() {
     }, [activePhotos.length]);
 
     useEffect(() => {
+        if (!activeCategory) return;
+        const originalOverflow = document.body.style.overflow;
+        document.body.style.overflow = 'hidden';
+
         const handleKeyDown = (e: KeyboardEvent) => {
-            if (!activeCategory) return;
             if (e.key === 'ArrowRight') handleNext();
             if (e.key === 'ArrowLeft') handlePrev();
             if (e.key === 'Escape') closeAlbum();
         };
 
         window.addEventListener('keydown', handleKeyDown);
-        return () => window.removeEventListener('keydown', handleKeyDown);
+        return () => {
+            document.body.style.overflow = originalOverflow;
+            window.removeEventListener('keydown', handleKeyDown);
+        };
     }, [activeCategory, handleNext, handlePrev]);
 
     return (
-        <section id="gallery" className="py-20 bg-[#122216] text-white border-t border-[#C2933D]/20">
-            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 space-y-10">
-                {/* Section Header */}
-                <div className="text-center max-w-3xl mx-auto space-y-3">
-                    <div className="inline-flex items-center gap-1.5 px-3 py-1 rounded-full bg-white/10 text-[#DEAE59] text-xs font-mono font-bold uppercase tracking-widest border border-white/10">
-                        <Camera className="w-3.5 h-3.5 text-[#DEAE59]" />
-                        <span>Kruger Field Archive</span>
+        <section id="gallery" className="py-24 bg-[#0D1A11] text-white border-t border-[#C2933D]/20">
+            <div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8">
+                {/* Editorial Split Header */}
+                <Reveal className="grid grid-cols-1 lg:grid-cols-12 gap-8 items-end pb-12 border-b border-white/10 mb-12">
+                    <div className="lg:col-span-7 space-y-3">
+                        <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.26em] text-[#DEAE59]">
+                            <span className="w-6 h-[1px] bg-[#C2933D]" />
+                            <span>Kruger Field Archive · {GALLERY_PHOTOS.length} Photographs</span>
+                        </div>
+                        <h2 className="font-serif text-4xl sm:text-5xl lg:text-6xl font-normal text-white leading-[1.04]">
+                            Unscripted Sightings <span className="italic font-light text-[#EAD5A8]">in the Bush</span>
+                        </h2>
                     </div>
-                    <h2 className="font-serif text-3xl sm:text-5xl font-extrabold text-white">
-                        Wildlife Sightings by Category
-                    </h2>
-                    <p className="text-sm text-stone-300 font-light leading-relaxed">
-                        Select any category album below to browse high-resolution sightings, location details, and guide field notes.
-                    </p>
-                </div>
+                    <div className="lg:col-span-5">
+                        <p className="text-sm text-stone-300 font-light leading-relaxed">
+                            Photographed directly from our open 4x4 cruisers across Southern and Central Kruger. Select any field contact sheet below to enter the full-resolution darkroom viewer.
+                        </p>
+                    </div>
+                </Reveal>
 
-                {/* 5 Semantic Category Album Buttons */}
-                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-3 gap-6">
-                    {albumCategories.map((category) => {
+                {/* Asymmetric Editorial Bento Grid */}
+                <div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-6 gap-4">
+                    {albumCategories.map((category, idx) => {
                         const categoryPhotos = GALLERY_PHOTOS.filter((p) => p.category === category.id);
                         const coverPhoto = categoryPhotos[0];
                         const photoCount = categoryPhotos.length;
 
                         if (!coverPhoto) return null;
 
+                        const colSpanClass =
+                            idx === 0 || idx === 1 ? 'lg:col-span-3 h-[380px]' : 'lg:col-span-2 h-[340px]';
+
                         return (
-                            <button
-                                key={category.id}
-                                type="button"
-                                onClick={() => openAlbum(category.id)}
-                                className="group relative h-96 w-full rounded-3xl overflow-hidden bg-stone-900 border border-white/10 hover:border-[#DEAE59] transition-all duration-500 cursor-pointer shadow-xl flex flex-col justify-end text-left focus:outline-none focus:ring-2 focus:ring-[#DEAE59]"
-                            >
-                                {/* Cover Photo */}
-                                <Image
-                                    src={coverPhoto.src}
-                                    alt={category.label}
-                                    fill
-                                    sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
-                                    className="object-cover group-hover:scale-110 transition-transform duration-700 ease-out"
-                                />
+                            <Reveal key={category.id} delayMs={idx * 70} className={colSpanClass}>
+                                <button
+                                    type="button"
+                                    onClick={() => openAlbum(category.id)}
+                                    className="group relative h-full w-full overflow-hidden bg-[#122216] border border-white/15 hover:border-[#C2933D] transition-colors duration-500 cursor-pointer flex flex-col justify-between text-left focus:outline-none focus:ring-1 focus:ring-[#DEAE59]"
+                                >
+                                    <Image
+                                        src={coverPhoto.src}
+                                        alt={category.label}
+                                        fill
+                                        sizes="(max-width: 640px) 100vw, (max-width: 1024px) 50vw, 33vw"
+                                        className="object-cover transition-transform duration-700 ease-out group-hover:scale-105 brightness-90 group-hover:brightness-100"
+                                    />
 
-                                {/* Gradient Overlay */}
-                                <div className="absolute inset-0 bg-gradient-to-t from-black via-black/40 to-transparent opacity-90 group-hover:opacity-75 transition-opacity" />
+                                    <div className="absolute inset-0 bg-gradient-to-t from-[#09120B] via-[#09120B]/30 to-transparent" />
 
-                                {/* Top Floating Badge */}
-                                <div className="absolute top-4 left-4 right-4 flex items-center justify-between">
-                                    <span className="bg-black/60 backdrop-blur-md px-3 py-1 rounded-full text-xs font-mono font-bold text-[#DEAE59] border border-white/10 flex items-center gap-1.5">
-                                        <Images className="w-3.5 h-3.5" />
-                                        <span>{photoCount} {photoCount === 1 ? 'Sighting' : 'Sightings'}</span>
-                                    </span>
+                                    {/* Top Architectural Metadata Row */}
+                                    <div className="relative z-10 p-5 flex items-center justify-between w-full">
+                                        <span className="bg-[#122216]/85 backdrop-blur-sm px-2.5 py-1 font-mono text-[10px] uppercase tracking-[0.18em] text-[#EAD5A8] border border-white/15">
+                                            {String(photoCount).padStart(2, '0')} {photoCount === 1 ? 'Plate' : 'Plates'}
+                                        </span>
 
-                                    <div className="w-9 h-9 rounded-full bg-[#DEAE59] text-[#122216] flex items-center justify-center opacity-0 group-hover:opacity-100 transition-all duration-300 shadow-lg">
-                                        <Eye className="w-4 h-4" />
+                                        <span className="w-9 h-9 border border-white/25 bg-[#122216]/75 group-hover:bg-[#C2933D] group-hover:border-[#C2933D] text-white group-hover:text-[#122216] flex items-center justify-center transition-all duration-300">
+                                            <ArrowUpRight className="w-4 h-4 transition-transform duration-300 group-hover:translate-x-0.5 group-hover:-translate-y-0.5" />
+                                        </span>
                                     </div>
-                                </div>
 
-                                {/* Bottom Card Text */}
-                                <div className="relative z-10 p-6 space-y-2">
-                                    <h3 className="font-serif text-2xl font-bold text-white group-hover:text-[#DEAE59] transition-colors leading-tight">
-                                        {category.label}
-                                    </h3>
-                                    <p className="text-xs text-stone-300 font-light line-clamp-2">
-                                        {coverPhoto.caption}
-                                    </p>
-                                    <div className="pt-2 flex items-center gap-1.5 text-xs text-[#DEAE59] font-bold tracking-wider uppercase">
-                                        <span>Click to open album</span>
-                                        <span>→</span>
+                                    {/* Bottom Album Title & Caption */}
+                                    <div className="relative z-10 p-6 space-y-1.5">
+                                        <span className="block font-mono text-[10px] uppercase tracking-[0.2em] text-[#DEAE59]">
+                                            {coverPhoto.location}
+                                        </span>
+                                        <h3 className="font-serif text-2xl sm:text-3xl font-medium text-white group-hover:text-[#EAD5A8] transition-colors leading-tight">
+                                            {category.label}
+                                        </h3>
+                                        <p className="text-xs text-stone-300 font-light line-clamp-2 max-w-md">
+                                            {coverPhoto.caption}
+                                        </p>
                                     </div>
-                                </div>
-                            </button>
+                                </button>
+                            </Reveal>
                         );
                     })}
                 </div>
             </div>
 
-            {/* Native HTML5 Accessible Modal Dialog */}
+            {/* Full-Screen Editorial Darkroom Lightbox */}
             {activeCategory && activePhoto && (
-                <dialog
-                    open
-                    aria-label="Wildlife Sightings Album"
-                    className="fixed inset-0 z-50 m-0 h-screen w-screen max-h-none max-w-none border-none bg-black/95 p-4 sm:p-8 backdrop-blur-md flex items-center justify-center select-none text-white outline-none overflow-hidden"
+                <div
+                    role="dialog"
+                    aria-modal="true"
+                    aria-label="Wildlife Sightings Darkroom"
+                    className="fixed inset-0 z-50 bg-[#070E09]/95 backdrop-blur-md p-3 sm:p-6 flex items-center justify-center select-none text-white"
                 >
-                    {/* Backdrop Click Area */}
                     <button
                         type="button"
                         aria-label="Close album backdrop"
@@ -141,28 +152,29 @@ export default function CategorizedGallery() {
                         className="fixed inset-0 w-full h-full bg-transparent cursor-default border-none"
                     />
 
-                    {/* Modal Content Box */}
-                    <div className="relative z-10 max-w-5xl w-full max-h-[92vh] bg-[#1C3322] rounded-3xl overflow-hidden border border-[#C2933D]/40 text-white shadow-2xl flex flex-col">
-                        {/* Modal Header */}
-                        <div className="flex items-center justify-between p-4 px-6 border-b border-white/10 bg-black/40">
-                            <div className="flex items-center gap-2 text-xs font-mono text-[#DEAE59]">
-                                <span className="font-bold uppercase tracking-wider">{activePhoto.categoryLabel}</span>
-                                <span>•</span>
-                                <span>Photo {currentPhotoIndex + 1} of {activePhotos.length}</span>
+                    <div className="relative z-10 max-w-6xl w-full max-h-[94vh] bg-[#122216] border border-[#C2933D]/40 shadow-2xl flex flex-col overflow-hidden">
+                        {/* Darkroom Top Bar */}
+                        <div className="flex items-center justify-between px-5 py-3.5 border-b border-white/10 bg-[#0B160E]">
+                            <div className="flex items-center gap-3 text-[11px] font-mono uppercase tracking-[0.18em]">
+                                <span className="text-[#DEAE59] font-semibold">{activePhoto.categoryLabel}</span>
+                                <span className="text-white/25">|</span>
+                                <span className="text-stone-300">
+                                    {String(currentPhotoIndex + 1).padStart(2, '0')} / {String(activePhotos.length).padStart(2, '0')}
+                                </span>
                             </div>
 
                             <button
                                 type="button"
                                 aria-label="Close photo preview"
                                 onClick={closeAlbum}
-                                className="bg-white/10 hover:bg-white/20 text-white p-2 rounded-full transition cursor-pointer"
+                                className="p-2 border border-white/15 hover:border-[#DEAE59] text-stone-300 hover:text-white transition cursor-pointer"
                             >
-                                <X className="w-5 h-5" />
+                                <X className="w-4 h-4" />
                             </button>
                         </div>
 
-                        {/* Main Image Stage */}
-                        <div className="relative flex-1 min-h-[50vh] sm:min-h-[60vh] bg-stone-950 flex items-center justify-center">
+                        {/* Image Stage */}
+                        <div className="relative flex-1 min-h-[48vh] sm:min-h-[58vh] bg-black flex items-center justify-center">
                             <Image
                                 src={activePhoto.src}
                                 alt={activePhoto.title}
@@ -172,63 +184,64 @@ export default function CategorizedGallery() {
                                 className="object-contain"
                             />
 
-                            {/* Previous Button */}
                             {activePhotos.length > 1 && (
-                                <button
-                                    type="button"
-                                    aria-label="Previous photo"
-                                    onClick={handlePrev}
-                                    className="absolute left-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-[#C2933D] hover:text-[#122216] text-white p-3 rounded-full transition shadow-xl cursor-pointer"
-                                >
-                                    <ChevronLeft className="w-6 h-6" />
-                                </button>
-                            )}
-
-                            {/* Next Button */}
-                            {activePhotos.length > 1 && (
-                                <button
-                                    type="button"
-                                    aria-label="Next photo"
-                                    onClick={handleNext}
-                                    className="absolute right-4 top-1/2 -translate-y-1/2 bg-black/60 hover:bg-[#C2933D] hover:text-[#122216] text-white p-3 rounded-full transition shadow-xl cursor-pointer"
-                                >
-                                    <ChevronRight className="w-6 h-6" />
-                                </button>
+                                <>
+                                    <button
+                                        type="button"
+                                        aria-label="Previous photo"
+                                        onClick={handlePrev}
+                                        className="absolute left-4 top-1/2 -translate-y-1/2 bg-[#122216]/80 hover:bg-[#C2933D] border border-white/20 hover:border-[#C2933D] text-white hover:text-[#122216] p-3 transition cursor-pointer"
+                                    >
+                                        <ChevronLeft className="w-5 h-5" />
+                                    </button>
+                                    <button
+                                        type="button"
+                                        aria-label="Next photo"
+                                        onClick={handleNext}
+                                        className="absolute right-4 top-1/2 -translate-y-1/2 bg-[#122216]/80 hover:bg-[#C2933D] border border-white/20 hover:border-[#C2933D] text-white hover:text-[#122216] p-3 transition cursor-pointer"
+                                    >
+                                        <ChevronRight className="w-5 h-5" />
+                                    </button>
+                                </>
                             )}
                         </div>
 
-                        {/* Image Metadata & Caption */}
-                        <div className="p-5 sm:p-6 bg-[#1C3322] space-y-2 border-t border-white/10">
-                            <div className="flex items-center gap-2 text-xs text-[#DEAE59] font-mono">
-                                <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
-                                <span>{activePhoto.location}</span>
+                        {/* Bottom Metadata & Contact Strip */}
+                        <div className="p-5 sm:px-7 bg-[#122216] border-t border-white/10 space-y-4">
+                            <div className="flex flex-col md:flex-row md:items-end justify-between gap-3">
+                                <div>
+                                    <div className="flex items-center gap-1.5 text-[11px] font-mono uppercase tracking-[0.16em] text-[#DEAE59]">
+                                        <MapPin className="w-3.5 h-3.5 flex-shrink-0" />
+                                        <span>{activePhoto.location}</span>
+                                    </div>
+                                    <h3 className="font-serif text-2xl font-medium text-white mt-1">
+                                        {activePhoto.title}
+                                    </h3>
+                                </div>
+                                <p className="text-xs sm:text-sm text-stone-300 font-light max-w-xl">
+                                    {activePhoto.caption}
+                                </p>
                             </div>
-                            <h3 className="font-serif text-2xl font-bold text-white">
-                                {activePhoto.title}
-                            </h3>
-                            <p className="text-xs sm:text-sm text-stone-300 leading-relaxed font-light">
-                                {activePhoto.caption}
-                            </p>
 
-                            {/* Thumbnail Strip */}
                             {activePhotos.length > 1 && (
-                                <div className="pt-3 flex items-center gap-2 overflow-x-auto pb-1">
+                                <div className="flex items-center gap-2 overflow-x-auto no-scrollbar pt-2 border-t border-white/10">
                                     {activePhotos.map((photo, idx) => (
                                         <button
                                             key={photo.id}
                                             type="button"
                                             onClick={() => setCurrentPhotoIndex(idx)}
-                                            className={`relative w-14 h-14 rounded-lg overflow-hidden flex-shrink-0 border-2 transition cursor-pointer ${
+                                            aria-label={`View ${photo.title}`}
+                                            className={`relative w-16 h-12 overflow-hidden flex-shrink-0 border transition cursor-pointer ${
                                                 idx === currentPhotoIndex
-                                                    ? 'border-[#DEAE59] scale-105'
-                                                    : 'border-white/20 opacity-60 hover:opacity-100'
+                                                    ? 'border-[#DEAE59] opacity-100'
+                                                    : 'border-white/15 opacity-50 hover:opacity-90'
                                             }`}
                                         >
                                             <Image
                                                 src={photo.src}
                                                 alt={photo.title}
                                                 fill
-                                                sizes="56px"
+                                                sizes="64px"
                                                 className="object-cover"
                                             />
                                         </button>
@@ -237,7 +250,7 @@ export default function CategorizedGallery() {
                             )}
                         </div>
                     </div>
-                </dialog>
+                </div>
             )}
         </section>
     );

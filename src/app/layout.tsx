@@ -6,7 +6,8 @@ import './globals.css';
 const cormorant = Cormorant_Garamond({
     subsets: ['latin'],
     variable: '--font-cormorant',
-    weight: ['400', '600', '700'],
+    weight: ['300', '400', '500', '600', '700'],
+    style: ['normal', 'italic'],
     display: 'swap',
 });
 
@@ -18,30 +19,27 @@ const jakarta = Plus_Jakarta_Sans({
 });
 
 export const viewport: Viewport = {
-    themeColor: '#1C3322',
+    themeColor: '#122216',
     width: 'device-width',
     initialScale: 1,
 };
 
 export const metadata: Metadata = {
-    metadataBase: new URL('https://www.safaric.co.za'),
+    metadataBase: new URL('https://www.safarictours.com'),
     title: {
-        default: 'SAFARIC | Authentic Kruger National Park Safaris & Experiences',
+        default: 'SAFARIC | Bespoke Kruger National Park Safaris & Private 4x4 Expeditions',
         template: '%s | SAFARIC Kruger Safaris',
     },
     description:
-        'Official guided open 4x4 safaris in Kruger National Park. Shared game drives from R600 pp, private 4x4 charters, Panorama Route, and Mozambique tours led by Tourism Act registered nature guides. Free warm blankets, rain ponchos, and spring water included.',
+        'Official guided open 4x4 safaris in Kruger National Park. Multi-day lodge packages, private photography charters, full-day game drives, and Panorama Route tours led by Tourism Act registered nature guides.',
     keywords: [
         'Kruger National Park Safaris',
-        'Morning Safari Kruger',
-        'Afternoon Safari Kruger',
+        'Hazyview Safari Packages',
+        'Hippo Hollow Kruger Safari',
+        'Perrys Bridge Hollow Safari',
         'Private 4x4 Safari Kruger',
-        'Marloth Park Safari Pickups',
-        'Ngwenya Lodge Kruger Safari',
-        'Crocodile Bridge Game Drive',
-        'Lower Sabie Game Drive',
+        'Wildlife Photography Charter Kruger',
         'Panorama Route Tour Blyde River',
-        'Mozambique Tours South Africa',
         'Tourism Act Nature Guides South Africa',
     ],
     icons: {
@@ -52,11 +50,11 @@ export const metadata: Metadata = {
     openGraph: {
         type: 'website',
         locale: 'en_ZA',
-        url: 'https://www.safaric.co.za',
+        url: 'https://www.safarictours.com',
         siteName: 'SAFARIC',
-        title: 'SAFARIC | Authentic Kruger National Park Safaris & Experiences',
+        title: 'SAFARIC | Bespoke Kruger National Park Safaris & Private 4x4 Expeditions',
         description:
-            'Book authentic guided Kruger open 4x4 safaris directly. Shared drives from R600 pp, private charters, and scenic tours. Complimentary blankets, ponchos, and water.',
+            'Book authentic guided Kruger open 4x4 safaris directly with registered South African nature guides. Strict 6-guest vehicle caps, complimentary optics, blankets, ponchos, and spring water.',
         images: [
             {
                 url: '/The-Big-Five-header.jpg',
@@ -68,9 +66,9 @@ export const metadata: Metadata = {
     },
     twitter: {
         card: 'summary_large_image',
-        title: 'SAFARIC | Authentic Kruger National Park Safaris',
+        title: 'SAFARIC | Bespoke Kruger National Park Safaris',
         description:
-            'Book authentic open 4x4 Kruger safaris directly. Shared drives from R600 pp, private charters, and escarpment tours.',
+            'Direct open 4x4 Kruger safaris, boutique lodge packages, and Panorama Route tours.',
         images: ['/The-Big-Five-header.jpg'],
     },
     robots: {
@@ -84,67 +82,53 @@ const structuredData = {
     '@graph': [
         {
             '@type': 'TravelAgency',
-            '@id': 'https://www.safaric.co.za/#organization',
+            '@id': 'https://www.safarictours.com/#organization',
             name: 'SAFARIC',
-            url: 'https://www.safaric.co.za',
-            logo: 'https://www.safaric.co.za/logoo.jpg',
-            image: 'https://www.safaric.co.za/The-Big-Five-header.jpg',
+            url: 'https://www.safarictours.com',
+            logo: 'https://www.safarictours.com/logoo.jpg',
+            image: 'https://www.safarictours.com/The-Big-Five-header.jpg',
             description:
-                'Authentic Kruger National Park open 4x4 safari drives and transfers captained by Tourism Act registered nature guides.',
+                'Authentic Kruger National Park open 4x4 safari drives, boutique lodge packages, and transfers led by Tourism Act registered nature guides.',
             telephone: '+27836213226',
-            email: 'info@safaric.co.za',
+            email: 'reservations@safarictours.com',
             address: {
                 '@type': 'PostalAddress',
-                addressLocality: 'Kruger National Park',
+                addressLocality: 'Hazyview & Kruger National Park',
                 addressRegion: 'Mpumalanga',
                 addressCountry: 'ZA',
             },
-            priceRange: 'R600 - R8000',
+            priceRange: 'R1650 - R35900',
             currenciesAccepted: 'ZAR, USD, EUR, GBP',
-            paymentAccepted: 'Credit Card, Debit Card, Instant EFT',
+            paymentAccepted: 'Credit Card, Debit Card, Apple Pay, Instant EFT',
         },
         {
             '@type': 'TouristTrip',
-            '@id': 'https://www.safaric.co.za/#trips',
+            '@id': 'https://www.safarictours.com/#trips',
             name: 'Guided Kruger National Park Open 4x4 Safaris',
             description:
-                'Morning, afternoon, sunset, and full-day open safari vehicle game drives in Southern and Central Kruger National Park.',
+                'Full-day open safari vehicle game drives, multi-day Hazyview lodge packages, and specialist wildlife photography charters in Kruger National Park.',
             provider: {
-                '@id': 'https://www.safaric.co.za/#organization',
+                '@id': 'https://www.safarictours.com/#organization',
             },
             offers: [
                 {
                     '@type': 'Offer',
-                    name: 'Late Afternoon Safari',
-                    price: '600',
+                    name: 'Full Day Guided Kruger Safari',
+                    price: '1650',
                     priceCurrency: 'ZAR',
                     availability: 'https://schema.org/InStock',
                 },
                 {
                     '@type': 'Offer',
-                    name: 'Morning Safari',
-                    price: '850',
+                    name: 'Specialist Wildlife Photography Charter',
+                    price: '6500',
                     priceCurrency: 'ZAR',
                     availability: 'https://schema.org/InStock',
                 },
                 {
                     '@type': 'Offer',
-                    name: 'Full-Day Shared Safari',
-                    price: '1100',
-                    priceCurrency: 'ZAR',
-                    availability: 'https://schema.org/InStock',
-                },
-                {
-                    '@type': 'Offer',
-                    name: 'Private Half-Day Safari Drive',
-                    price: '5500',
-                    priceCurrency: 'ZAR',
-                    availability: 'https://schema.org/InStock',
-                },
-                {
-                    '@type': 'Offer',
-                    name: 'Private Full-Day Safari Drive',
-                    price: '8000',
+                    name: '4-Day Classic Kruger & Panorama Route',
+                    price: '26900',
                     priceCurrency: 'ZAR',
                     availability: 'https://schema.org/InStock',
                 },
@@ -166,7 +150,7 @@ export default function RootLayout({
                 dangerouslySetInnerHTML={{ __html: JSON.stringify(structuredData) }}
             />
         </head>
-        <body className="font-sans bg-[#FDFBF7] text-[#30261E] antialiased selection:bg-[#C2933D] selection:text-[#122216]">
+        <body className="font-sans bg-[#FDFBF7] text-[#241D17] antialiased selection:bg-[#C2933D] selection:text-[#122216]">
         <CurrencyProvider>
             {children}
         </CurrencyProvider>
